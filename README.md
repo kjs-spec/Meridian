@@ -1,6 +1,6 @@
 # Blixtkoll
 
-Frågespel med 16 teman som går att blanda fritt, bland annat Året 2026. 751 frågor med tre svarsalternativ, mot klockan, för 1 till 6 spelare.
+Frågespel med 16 teman som går att blanda fritt, bland annat Året 2026. 1 182 frågor med tre svarsalternativ, mot klockan, för 1 till 6 spelare.
 
 Spela: https://kjs-spec.github.io/Meridian/
 

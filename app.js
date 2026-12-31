@@ -96,9 +96,11 @@ const make=(x,lv='v')=>{
   return{id:x.id,o:shuffle([x.a,...w]),k:lv==='b'?1.5:1}};
 // lika många från varje valt tema, osedda frågor först och sedan de som var längst sedan
 const choose=(lv,k,used)=>{
-  const at=new Map(seen.map((id,i)=>[id,i])),p=pool(lv).filter(x=>!used.has(x.id)),out=new Set;
-  const piles=shuffle(active()).map(t=>{const m=p.filter(x=>x.th.includes(t));return[...shuffle(m.filter(x=>!at.has(x.id))),...m.filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id))]});
-  while(out.size<k&&piles.some(a=>a.length))for(const a of piles){if(out.size>=k)break;let x;while((x=a.shift())&&out.has(x));if(x)out.add(x)}
+  const at=new Map(seen.map((id,i)=>[id,i])),p=pool(lv).filter(x=>!used.has(x.id)),out=new Set,ths=shuffle(active());
+  const deal=piles=>{while(out.size<k&&piles.some(a=>a.length))for(const a of piles){if(out.size>=k)break;let x;while((x=a.shift())&&out.has(x));if(x)out.add(x)}};
+  const of=(t,f)=>p.filter(x=>x.th.includes(t)&&f(x));
+  deal(ths.map(t=>shuffle(of(t,x=>!at.has(x.id)))));        // en sedd fråga kommer först när alla osedda är slut
+  if(out.size<k)[...p].filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id)).slice(0,k-out.size).forEach(x=>out.add(x));
   return shuffle([...out])};
 const start=()=>{
   const {n,lv,each}=plan();
