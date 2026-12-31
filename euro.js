@@ -171,16 +171,16 @@ const Tv=(()=>{
   // spelaren hämtas först när en eurodancefråga ska visas, och samma spelare används sen hela tiden
   const hämta=()=>laddar??=new Promise(ok=>{const nej=()=>{stopp=true;ok(false)},t=setTimeout(nej,8000);
     window.onYouTubeIframeAPIReady=()=>{p=new YT.Player('tvp',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,controls:1,fs:0,iv_load_policy:3,origin:location.origin},
-      events:{onReady(){clearTimeout(t);stopp=false;ok(true)},onStateChange(e){if(e.data===1){if(!vill){p.pauseVideo();return}spelat=true;box().classList.remove('tyst');slut(true);if(document.activeElement?.tagName==='IFRAME')window.focus()}},onError(){slut(false)}}})};
+      events:{onReady(){clearTimeout(t);stopp=false;ok(true)},onStateChange(e){if(e.data===1){if(!vill){p.pauseVideo();return}spelat=true;box().classList.remove('tyst');slut(true);if(document.activeElement?.tagName==='IFRAME')window.focus()}},onError(e){Tv.kod=e.data;slut(false)}}})};
     const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(t);nej()};document.head.append(s)});
   const slut=v=>{clearTimeout(vakt);const k=klar;klar=null;if(!v)Tv.göm();k?.(v)};
   return{
-    get ok(){return!stopp},hämta,
+    kod:0,get ok(){return!stopp},hämta,
     visa(){if(!stopp)document.getElementById('wrap').classList.add('tvon')},
     göm(){document.getElementById('wrap').classList.remove('tvon')},
     async ladda(i){if(await hämta()&&!vill)try{nu=VIDEO[i];p.cueVideoById({videoId:nu,startSeconds:START[i]??50})}catch{}},
     // lovar true när låten hörs, false om den inte går att spela
-    async spela(i,ljud){const v=vill={};if(!await hämta()){this.göm();return false}if(vill!==v)return false;this.visa();
+    async spela(i,ljud){const v=vill={};this.kod=0;if(!await hämta()){this.göm();return false}if(vill!==v)return false;this.visa();
       return new Promise(ok=>{klar=ok;try{ljud?p.unMute():p.mute();ljud&&p.setVolume(100);nu=VIDEO[i];p.loadVideoById({videoId:nu,startSeconds:START[i]??50})}catch{return slut(false)}
         // mobiler kan kräva ett tryck på videon första gången
         vakt=setTimeout(()=>{if(vill!==v)return;box().classList.add('tyst');vakt=setTimeout(()=>{const k=klar;klar=null;box().classList.remove('tyst');k?.(null)},spelat?1500:6000)},2600)})},

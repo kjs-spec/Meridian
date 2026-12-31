@@ -204,6 +204,7 @@ const tick=()=>{if(phase!=='ask')return;const l=left(),s=Math.ceil(l*cur.T);
 const hold=()=>{if(phase==='ask'&&!cur.held)cur.held=performance.now()};
 const release=()=>{if(cur?.held){cur.t0+=performance.now()-cur.held;cur.held=0}};
 
+const ytlänk=x=>{const a=document.createElement('a');a.className='yt';a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.s2.g+' '+x.s2.t);a.textContent='Hör låten på YouTube';a.onclick=()=>{clearTimeout(timer);$('#next').classList.remove('auto');stopClub()};$('#by').append(a);if(Tv.kod)$('#by').append(` Videon gick inte att spela här (kod ${Tv.kod}).`)};
 const answer=k=>{
   if(phase!=='ask'||cur.held)return;const l=left();phase='done';cancelAnimationFrame(raf);
   const {q,x}=cur,p=who(),ok=q.o[k]===x.a,ms=(1-l)*cur.T*1000;let pts=0,bonus=0,mynt=0;
@@ -216,9 +217,9 @@ const answer=k=>{
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').innerHTML=ok?`+${nf(pts+bonus)}<span class="won">${COIN}+${mynt}</span>`:k<0?'Tiden är ute':'Fel svar';
   $('#fact').textContent=x.t==='e'?x.p:x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
-  const sp=x.t==='e'&&Tv.ok;if(sp&&x.id[2]==='g')Tv.spela(x.s2.i,set.sound);
+  const sp=x.t==='e'&&Tv.ok;if(sp&&x.id[2]==='g')Tv.spela(x.s2.i,set.sound).then(v=>{if(v===false&&cur?.x===x&&phase==='done'&&!$('#by .yt'))ytlänk(x)});
   $('#by').textContent=(bonus?`Varav ${bonus} för ${p.streak} rätt i rad. `:'')+(x.by?'Foto: '+x.by:'');
-  if(x.t==='e'&&(!sp||!$('#wrap').classList.contains('tvon')&&x.id[2]==='y')){const a=document.createElement('a');a.className='yt';a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.s2.g+' '+x.s2.t);a.textContent='Hör låten på YouTube';a.onclick=()=>{clearTimeout(timer);$('#next').classList.remove('auto');stopClub()};$('#by').append(a)}
+  if(x.t==='e'&&(!sp||!$('#wrap').classList.contains('tvon')&&x.id[2]==='y'))ytlänk(x);
   hud();$('#bar').style.setProperty('--p',G.each?(G.i%G.each+1)/G.each:(G.i+1)/G.q.length);
   const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':G.each&&(G.i+1)%G.each===0?'Klar':'Nästa';
   if(last)save('game',null);else{save('game',{...G,i:G.i+1});preload(G.i+1);preload(G.i+2)}
