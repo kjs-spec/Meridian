@@ -38,18 +38,19 @@ let hi=Math.random()*hero.length|0,hs=0;
 const nextHero=()=>{const [a,b]=$$('#hero img'),el=hs%2?b:a,ot=hs%2?a:b;hs++;const im=new Image;im.onload=()=>{el.src=im.src;el.className='on';ot.className=''};im.src='img/'+hero[hi++%hero.length]+'.jpg'};
 nextHero();setInterval(()=>{if(document.body.dataset.view==='home'&&!document.hidden)nextHero()},7000);
 
-const paintNames=()=>{const n=set.n;$('#names').hidden=n<2;$('#lenlab').textContent=n>1?'Frågor var':'Frågor';
-  if(n>1)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label><input id="name${i}" data-i="${i}" maxlength="14" autocomplete="off" aria-label="Namn på spelare ${i+1}" placeholder="Spelare ${i+1}" value="${esc(set.names[i]||'')}"><button id="lv${i}" data-i="${i}" aria-label="Nivå för spelare ${i+1}: ${lvOf(i)==='b'?'barn':'vuxen'}" aria-pressed="${lvOf(i)==='b'}">${lvOf(i)==='b'?'Barn':'Vuxen'}</button></label>`).join('');
-  $('#lvrow').hidden=n>1;document.body.classList.toggle('multi',n>1);$('#lvnote').hidden=!Array.from({length:n},(_,i)=>lvOf(i)).includes('b')};
+const paintNames=()=>{const n=set.n;$('#lenlab').textContent=n>1?'Frågor var':'Frågor';
+  $('#names').innerHTML=Array.from({length:n},(_,i)=>`<div><input id="name${i}" data-i="${i}" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Namn på spelare ${i+1}" placeholder="${n>1?'Namn '+(i+1):'Skriv ditt namn'}" value="${esc(set.names[i]||'')}"><span class="seg" role="group" aria-label="Nivå för spelare ${i+1}">${[['b','Barn'],['v','Vuxen']].map(([v,t])=>`<button id="lv${i}${v}" data-i="${i}" data-lv="${v}" aria-pressed="${lvOf(i)===v}">${t}</button>`).join('')}</span></div>`).join('');
+  $('#lvnote').hidden=!Array.from({length:n},(_,i)=>lvOf(i)).includes('b')};
 const paintHome=()=>{
-  $$('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(s.dataset.k==='lv'?lvOf(0):set[s.dataset.k])===b.dataset.v)));
+  $$('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(set[s.dataset.k])===b.dataset.v)));
   paintNames();
   $('[data-k=len] [data-v="0"]').textContent=set.n>1?'Max':'Alla';
   $('#stat').textContent=known.size?`${known.size} av ${ALL.length} klarade`:`${pool(set.n>1?'v':lvOf(0)).length} frågor`;
   const g=load('game',null),r=$('#resume');r.hidden=!g;if(g)r.textContent=`Fortsätt på fråga ${g.i+1} av ${g.q.length}`};
 const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='end')$('#end').scrollTop=0};
-$$('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;if(k==='lv')set.lvs[0]=b.dataset.v;else set[k]=k==='cat'?b.dataset.v:+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
-$('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=lvOf(i)==='b'?'v':'b';save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i).focus()});
+$$('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=k==='cat'?b.dataset.v:+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
+$('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=b.dataset.lv;save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i+set.lvs[i]).focus()});
+$('#names').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
 $('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.value;save('set',set)});
 
 // ---------- frågor
@@ -79,7 +80,7 @@ const start=()=>{
   const used=new Set(),draw={};           // barnens frågor väljs först, så att ingen fråga kommer två gånger
   for(const v of['b','v']){const k=lv.filter(x=>x===v).length*each;draw[v]=k?choose(v,k,used):[];draw[v].forEach(x=>used.add(x.id))}
   G={T:set.tempo,i:0,q:Array.from({length:each*n},(_,i)=>{const v=lv[i%n];return make(draw[v].pop(),v)}),log:[],
-    pl:lv.map((v,i)=>({name:(set.names[i]||'').trim()||'Spelare '+(i+1),lv:v,score:0,ok:0,streak:0,best:0,ms:0}))};
+    pl:lv.map((v,i)=>({name:(set.names[i]||'').trim()||(n>1?'Spelare '+(i+1):''),lv:v,score:0,ok:0,streak:0,best:0,ms:0}))};
   save('game',null);go()};
 const go=()=>{view('play');countdown()};
 const preload=i=>{const q=G.q[i];if(q&&BY[q.id].t!=='f')new Image().src=src(BY[q.id])};
@@ -90,7 +91,7 @@ const countdown=()=>{
   s.textContent=G.pl.length>1?who().name+' börjar':'Gör dig redo';
   const step=()=>{if(k===0){box.hidden=true;ask();return}b.style.animation='none';b.offsetWidth;b.style.animation='';b.textContent=k--;beep(440,0,.09,.09);timer=setTimeout(step,700)};step()};
 const who=()=>G.pl[G.i%G.pl.length];
-const hud=()=>{const p=who();$('#cnt').textContent=(G.pl.length>1?p.name+' · ':'')+(G.i+1)+' / '+G.q.length;$('#bar').style.setProperty('--p',G.i/G.q.length);
+const hud=()=>{const p=who();$('#cnt').textContent=(p.name?p.name+' · ':'')+(G.i+1)+' / '+G.q.length;$('#bar').style.setProperty('--p',G.i/G.q.length);
   $('#score').textContent=nf(p.score);$('#streak').textContent=p.streak>1?p.streak+' i rad':''};
 
 let ready;
@@ -155,7 +156,7 @@ const finish=()=>{
   $('#total').hidden=!solo;$('#board').hidden=solo;
   if(solo){
     const key=[set.cat,n,G.T].join('-')+(p.lv==='b'?'-barn':''),best=load('best',{}),old=best[key]||0,rec=p.score>old&&p.score>0;if(rec){best[key]=p.score;save('best',best)}
-    $('#rank').textContent=(rec&&old?'Nytt rekord! ':'')+(share===1?'Alla rätt. Felfritt.':share>=.8?'Världsvan.':share>=.5?'Bra rest.':'Dags att packa väskan igen.');
+    $('#rank').textContent=(p.name?p.name+': ':'')+(rec&&old?'Nytt rekord! ':'')+(share===1?'Alla rätt. Felfritt.':share>=.8?'Världsvan.':share>=.5?'Bra rest.':'Dags att packa väskan igen.');
     const t=$('#total'),t0=performance.now();const run=()=>{if(phase!=='end')return;const k=Math.min(1,(performance.now()-t0)/900);t.textContent=nf(p.score*(1-(1-k)**3));if(k<1)requestAnimationFrame(run)};
     matchMedia('(prefers-reduced-motion:reduce)').matches?t.textContent=nf(p.score):run();
     $('#facts').innerHTML=`<span><b>${p.ok} av ${n}</b> rätt</span><span><b>${(p.ms/n/1000).toFixed(1).replace('.',',')} s</b> i snitt</span><span><b>${p.best}</b> i rad som bäst</span>${!rec&&old?`<span>Rekord <b>${nf(old)}</b></span>`:''}`;
