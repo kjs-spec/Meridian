@@ -9,6 +9,6 @@ Spela: https://kjs-spec.github.io/Meridian/
 - `data.js` frågor med bild och flaggor
 - `fragor.js` teman och textfrågor, en rad per fråga
 - `flags.js` flaggorna
-- `img/` fotona
+- `img/` fotona, `tema/` bilderna på temaknapparna
 
 Fotona kommer från Wikimedia Commons och är beskurna och förminskade. Fotograf, licens och originalfil för varje bild står i `data.js` och i spelet under "Om bilderna". Flaggorna bygger på Twemoji (CC BY 4.0).

@@ -52,8 +52,9 @@ const plan=()=>{                          // hur många frågor var som får pla
   const n=set.n,lv=Array.from({length:n},(_,i)=>lvOf(i)),nb=lv.filter(v=>v==='b').length;
   const max=Math.min(Math.floor(pool().length/n),nb?Math.floor(pool('b').length/nb):Infinity);return{n,lv,max,each:set.len?Math.min(set.len,max):max}};
 const paintThemes=()=>{
-  $('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}">${icon(h)}<span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
-  const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
+  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
+  $$('.tm').forEach(b=>b.setAttribute('aria-pressed',set.th.includes(b.dataset.t)));
+  $('#themes').classList.toggle('some',!!set.th.length);const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
 const hero=['santorini','moraine','machu','towerbridge','nyhavn','taj','chefchaouen','wadirum','paro','goldengate'];
 let hi=Math.random()*hero.length|0,hs=0;
 const nextHero=()=>{const [a,b]=$$('#hero img'),el=hs%2?b:a,ot=hs%2?a:b;hs++;const im=new Image;im.onload=()=>{el.src=im.src;el.className='on';ot.className=''};im.src='img/'+hero[hi++%hero.length]+'.jpg'};
@@ -226,7 +227,7 @@ document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!
 const fs=$('.full'),el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
 if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))fs.hidden=true;
 fs.onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;try{const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):req.call(el);r?.catch?.(()=>{})}catch{}};
-$('#cred ul').innerHTML=PICS.map(x=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.f.replaceAll(' ','_')))}">${esc(x.t==='l'?x.p+', '+x.a:x.a)}</a><br>${esc(x.by)}, ${esc(x.li)}</li>`).join('');
+$('#cred ul').innerHTML=[...PICS,...COVERS].map(x=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.f.replaceAll(' ','_')))}">${esc(x.t==='l'?x.p+', '+x.a:x.a)}</a><br>${esc(x.by)}, ${esc(x.li)}</li>`).join('');
 $('#credbtn').onclick=()=>$('#cred').showModal();$('#credx').onclick=()=>$('#cred').close();
 
 window.claude?.hot?.snapshot?.(()=>({}));  // spelet sparas själv efter varje svar

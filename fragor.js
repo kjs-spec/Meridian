@@ -17,6 +17,18 @@ const THEMES = [
  {id:'rymd',n:'Rymd och vetenskap',c:'#a9bcff',i:'M12 17.500a5.500 5.500 0 100-11 5.500 5.500 0 000 11zM7 14.500c-3 2.300-4.600 4-4 4.900.9 1.300 5.700-1 10.700-5.300s8.300-8.700 7.300-9.800c-.7-.8-2.900.200-5.500 2'},
  {id:'historia',n:'Svensk historia',c:'#d3da9c',i:'M4.500 19h15M4.500 15.500L3 6.500l5 3.500 4-6 4 6 5-3.500-1.500 9z'}
 ];
+// Bilder på temaknapparna som inte också är frågor
+const COVERS = [
+ {a:'Nyårsfyrverkeri i Sydney (Året 2026)',f:"New Year's Eve on Sydney Harbour.jpg",by:'Rob Chandler',li:'CC BY-SA 2.0'},
+ {a:'Mona Lisa (Kända personer)',f:'Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg',by:'Leonardo da Vinci',li:'Public domain'},
+ {a:'Titanic (Genom åren)',f:'RMS Titanic 3 (cropped to ship).jpg',by:'F.G.O. Stuart',li:'Public domain'},
+ {a:'Popcorn (Film och tv)',f:'Cinema popcorn bucket.jpg',by:'مانفی',li:'CC BY-SA 4.0'},
+ {a:'Mikrofon (Musik)',f:'Shure mikrofon 55S.jpg',by:'Holger.Ellgaard',li:'CC BY-SA 3.0'},
+ {a:'Fotboll (Sport)',f:'Adidas soccer ball on a grass pitch (Unsplash).jpg',by:'Peter Glaser',li:'CC0'},
+ {a:'Pizza (Mat och dryck)',f:'Pizza-3007395.jpg',by:'igorovsyannykov',li:'CC0'},
+ {a:'Saturnus (Rymd och vetenskap)',f:'Saturn global view from Cassini, rings open Better Colour.png',by:'NASA, JPL-Caltech, SSI, Gordan Ugarkovic',li:'Public domain'},
+ {a:'Regalskeppet Vasa (Svensk historia)',f:'The Vasa from the Bow.jpg',by:'JavierKohen',li:'CC BY-SA 3.0'}
+];
 const TEXT = {
 '2026':`
 *Vilket land vann fotbolls-VM för herrar 2026?|Spanien|Argentina|Frankrike|Spanien vann finalen med 1-0 efter förlängning
