@@ -106,8 +106,9 @@ const EURO=SONGS.flatMap(s=>{
   return[{...b,id:'e_y'+s.i,a:String(s.y),big:s.t,sub:s.g,ask:'Vilket år kom låten?'},
     {...b,id:'e_g'+s.i,a:s.t,big:s.g,sub:String(s.y),ask:'Vad heter låten?',k:s.k}]});
 // varannan fråga om låtens namn, varannan om året
-const varannan=(a,först)=>{const y=a.filter(x=>x.t==='e'&&x.id[2]==='y'),g=a.filter(x=>x.t==='e'&&x.id[2]==='g');let n=först;
-  return a.map(x=>x.t!=='e'?x:((n=!n)?(g.shift()||y.shift()):(y.shift()||g.shift())))};
+const euroFr=x=>x.t==='e'||x.t==='m'&&x.s2;
+const varannan=(a,först)=>{const y=a.filter(x=>x.t==='e'&&x.id[2]==='y'),g=a.filter(x=>euroFr(x)&&!y.includes(x));let n=först;
+  return a.map(x=>!euroFr(x)?x:((n=!n)?(g.shift()||y.shift()):(y.shift()||g.shift())))};
 const euroWrong=x=>{
   const s=x.s2,mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
   if(x.id[2]==='y'){const o=mix([-5,-4,-3,-2,2,3,4,5].map(d=>s.y+d).filter(y=>y>=1989&&y<=1999)),a=o[0],b=o.find(y=>Math.abs(y-a)>1);return[a,b].map(String)}
@@ -153,7 +154,7 @@ const club=(cv,seed)=>{
   };return draw};
 
 // ---------- egenkomponerat danskomp, nytt för varje fråga (inga inspelningar från låtarna)
-const Beat=(()=>{let ac,bus,tm=0,at=0,step=0,t0=0,bpm=136,S=null;
+const Beat=(()=>{let ac,an,bus,tm=0,at=0,step=0,t0=0,bpm=136,S=null;
   const hz=n=>440*2**((n-69)/12);
   const PR=[[0,-4,3,-2],[0,3,-2,-4],[0,-2,-4,-2],[0,5,-4,-2],[0,-4,-2,3]];
   const LE=['x..x..x.x..x..x.','x.x..x.x..x.x.x.','..x.x..x..x.x.xx','x..xx..x.x..x.x.'];
@@ -168,10 +169,19 @@ const Beat=(()=>{let ac,bus,tm=0,at=0,step=0,t0=0,bpm=136,S=null;
     if(S.le[q]==='x'){const n=root+12+ch[(q*S.m+bar*2+S.o)%6];for(const d of[-9,9])tone(t,hz(n),.17,.075,'sawtooth',5200,d)}
     if(q===0||q===6||q===12)for(const n of ch.slice(0,3))tone(t,hz(root+n),.2,.055,'square',2600)};
   const loop=()=>{const d=60/bpm/4;while(at<ac.currentTime+.18){play(step++,at);at+=d}};
+  const vak=()=>{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()};
   return{
+    vakna(){try{vak()}catch{}},                     // måste ske vid ett tryck, annars är mobilen tyst
+    snutt(k,slut){this.stop();t0=performance.now();bpm=132;try{
+      try{navigator.audioSession.type='playback'}catch{}vak();
+      const b=ac.createBuffer(1,k.f.length,k.rate);b.getChannelData(0).set(k.f);const s=ac.createBufferSource();s.buffer=b;
+      bus=ac.createGain();an=ac.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.72;const t=ac.currentTime+.03,d=Math.min(10,b.duration);k.o??=Math.random()*Math.max(0,b.duration-10);
+      bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(.9,t+.12);bus.gain.setValueAtTime(.9,t+d-.5);bus.gain.linearRampToValueAtTime(0,t+d);
+      s.connect(bus).connect(an).connect(ac.destination);s.start(t,k.o,d+.05);tm=setTimeout(()=>{tm=0;slut?.()},d*1000+60)}catch{}},
+    staplar(a){if(!bus||!an)return a.fill(0);const v=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(v);for(let i=0;i<a.length;i++){const p=Math.floor(1+(i/a.length)**1.6*110);a[i]=v[p]/255}return a},
     start(seed,ljud){this.stop();t0=performance.now();bpm=128+seed*7%15;if(!ljud)return;try{
-      ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+      vak();
       bus=ac.createGain();const c=ac.createDynamicsCompressor();bus.gain.value=.42;bus.connect(c).connect(ac.destination);
       S={key:57+seed*5%8,pr:PR[seed%5],le:LE[(seed>>1)%4],m:[1,2,5][seed%3],o:seed%4};step=0;at=ac.currentTime+.05;loop();tm=setInterval(loop,60)}catch{}},
-    stop(){clearInterval(tm);tm=0;if(bus){try{bus.gain.setTargetAtTime(0,ac.currentTime,.03);const b=bus;setTimeout(()=>b.disconnect(),300)}catch{}bus=null}},
+    stop(){clearInterval(tm);clearTimeout(tm);an=null;tm=0;if(bus){try{bus.gain.setTargetAtTime(0,ac.currentTime,.03);const b=bus;setTimeout(()=>b.disconnect(),300)}catch{}bus=null}},
     get now(){return(performance.now()-t0)/60000*bpm}}})();

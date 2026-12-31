@@ -14,3 +14,7 @@ Spela: https://kjs-spec.github.io/Meridian/
 Fotona kommer från Wikimedia Commons och är beskurna och förminskade. Fotograf, licens och originalfil för varje bild står i `data.js` och i spelet under "Om bilderna". Flaggorna bygger på Twemoji (CC BY 4.0).
 
 Varje 100 poäng ger ett guldmynt. Mynten sparas per namn i webbläsaren och lyfter spelaren genom tolv nivåer, från Nybörjare till Odödlig. Rankningen nollställs under Rankning.
+
+## Mina låtar
+
+Man kan lägga till egna ljudfiler och gissa låten på 10 sekunder. Snuttarna klipps och sparas i webbläsaren på den egna enheten. Inget ljud laddas upp eller ligger i det här repot.
