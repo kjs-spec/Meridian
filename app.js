@@ -179,4 +179,24 @@ $('#credbtn').onclick=()=>$('#cred').showModal();$('#credx').onclick=()=>$('#cre
 
 window.claude?.hot?.snapshot?.(()=>({}));  // spelet sparas själv efter varje svar
 paintSound();view('home');
+
+// ---------- startbild: loggan tonas fram och glider till sin plats på startsidan
+const sp=$('#splash'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
+let going=false;
+const enter=()=>{
+  if(going)return;going=true;
+  const rest=()=>{document.body.classList.remove('intro');sp.remove()};
+  if(calm||!sp.animate)return rest();
+  const ease={duration:800,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'};
+  const fly=(el,to)=>{const s=el.getBoundingClientRect();el.style.animation='none';const a=el.getBoundingClientRect(),b=to.getBoundingClientRect();
+    return el.animate([{transform:'translate('+(s.x-a.x)+'px,'+(s.y-a.y)+'px)',opacity:getComputedStyle(el).opacity},{transform:'translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px) scale('+b.height/a.height+')',opacity:1}],ease)};
+  // mät målet med startsidan i sitt slutläge
+  const moves=[fly($('#sm'),$('#lm')),fly($('#sw'),$('#lw'))];
+  const v=sp.querySelector('.veil');const o=getComputedStyle(v).opacity;v.style.animation='none';v.animate([{opacity:o},{opacity:0}],ease);
+  document.body.classList.remove('intro');$('.brand h1').style.opacity=0;
+  Promise.all(moves.map(m=>m.finished)).catch(()=>{}).then(()=>{$('.brand h1').style.opacity='';sp.remove()})};
+sp.onclick=enter;addEventListener('keydown',enter,{once:true});
+const fonts=Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,1500))]);
+fonts.then(()=>setTimeout(enter,Math.max(0,(calm?900:2700)-(performance.now()-t0))));
+setTimeout(enter,5000);
 }

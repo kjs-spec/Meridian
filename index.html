@@ -9,7 +9,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="icon-512.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="start/1179.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="start/1206.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="start/1290.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3)" href="start/1320.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="start/1170.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="start/1284.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="start/1125.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="start/1242.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="start/828.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Frågespel om världens flaggor och platser. 200 frågor mot klockan.">
@@ -39,17 +48,19 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-view="home">
+<body data-view="home" class="intro">
 
 <style>
 #home{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;overflow-y:auto}
-#hero{position:absolute;inset:0 0 auto;height:62%;overflow:hidden;background:var(--bg2)}
+#hero{transition:right .8s cubic-bezier(.6,0,.2,1),height .8s cubic-bezier(.6,0,.2,1);position:absolute;inset:0 0 auto;height:62%;overflow:hidden;background:var(--bg2)}
 #hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s}
 #hero img.on{opacity:1}
 #hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#05262b66,#05262b00 26%,#05262b00 42%,var(--bg) 99%)}
 .top{position:absolute;z-index:2;top:calc(var(--t) + 14px);right:var(--r);display:flex;gap:10px}
 .brand{position:relative;align-self:end;padding:150px var(--r) 18px var(--l)}
-.brand h1{font-size:clamp(58px,16vw,150px);line-height:.86;letter-spacing:-.05em;font-weight:700;margin-left:-.05em}
+.brand h1{font-size:clamp(58px,16vw,150px);line-height:.86;letter-spacing:-.05em;font-weight:700}
+.brand h1{display:flex;align-items:center;gap:.2em;margin-left:0}
+.brand h1 svg{height:1.06em;width:auto;flex:none}
 .brand p{margin-top:14px;font-size:clamp(17px,1.5vw,24px);max-width:30ch;text-wrap:balance}
 #setup{position:relative;padding:4px var(--r) calc(var(--b) + 18px) var(--l);display:grid;gap:12px}
 .row{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px}
@@ -68,7 +79,7 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  #hero{height:100%;right:clamp(400px,31vw,640px)}
  #hero::after{background:linear-gradient(#05262b00 45%,#05262be0)}
  .brand{padding-bottom:calc(var(--b) + 4vh)}
- .brand h1{font-size:clamp(90px,12vw,260px)}
+ .brand h1{font-size:clamp(84px,10.4vw,230px)}
  #setup{align-content:center;gap:clamp(16px,2.2vh,30px);background:var(--bg);padding:70px clamp(28px,2.4vw,56px);font-size:clamp(17px,1.05vw,24px)}
  .row{grid-template-columns:1fr;gap:8px}
  .seg button{min-height:clamp(48px,5.6vh,76px)}
@@ -79,18 +90,34 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  #home{grid-template-columns:minmax(0,1fr) minmax(360px,48%);grid-template-rows:auto}
  #hero{height:100%;right:min(48%,calc(100% - 360px));position:fixed}
  #hero::after{background:linear-gradient(#05262b00 30%,#05262bd9)}
- .brand{position:sticky;bottom:0;padding-top:0}.brand h1{font-size:clamp(50px,9vw,84px)}
+ .brand{position:sticky;bottom:0;padding-top:0}.brand h1{font-size:clamp(40px,8vw,76px)}
  #setup{background:var(--bg);padding:12px var(--r) calc(var(--b) + 10px) 20px;min-height:100%;align-content:center;gap:7px}
  #home .top{right:auto;left:var(--l);position:fixed}.seg{padding:3px}.seg button{min-height:42px}#setup .cta{min-height:54px;margin:0}
 }
 </style>
+<style>
+#splash{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:min(4vh,40px);overflow:hidden}
+#splash .veil{position:absolute;inset:0;background:var(--bg);animation:veil 1.9s .25s ease-out both}
+@keyframes veil{from{opacity:1}to{opacity:.72}}
+#splash svg{position:relative;height:min(38vh,46vw,460px);width:auto;transform-origin:0 0;animation:mk .9s .15s cubic-bezier(.2,.8,.25,1) both}
+@keyframes mk{from{opacity:0;translate:0 -34px}}
+#splash b{position:relative;font-size:min(15vw,17vh,190px);line-height:.86;letter-spacing:-.05em;transform-origin:0 0;animation:wd .9s .6s ease-out both}
+@keyframes wd{from{opacity:0;translate:0 20px}}
+.wv{animation:wv 2.4s linear infinite}
+@keyframes wv{to{transform:translateX(80px)}}
+.intro .brand h1{opacity:0}
+.intro .brand p,.intro #setup,.intro .top{opacity:0;translate:0 14px}
+.brand p,#setup,.top{transition:opacity .6s .25s,translate .6s .25s}
+.intro #hero{right:0!important;height:100%!important}
+</style>
+<div id="splash" aria-hidden="true"><div class="veil"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 126" id="sm"><clipPath id="m1"><circle cx="50" cy="48" r="35"/></clipPath><path fill="#e6ff6b" d="M50 123C35 101 4 80 4 48a46 46 0 0 1 92 0c0 32-31 53-46 75z"/><g clip-path="url(#m1)"><path fill="#05262b" d="M10 8h80v80H10z"/><g class="wv"><path fill="#f3f7f4" d="M-90 37q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V97H-90z"/><path fill="#ff6b4a" d="M-90 59q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V119H-90z"/></g><ellipse cx="50" cy="48" rx="15" ry="36" fill="none" stroke="#e6ff6b" stroke-width="3.6"/></g></svg><b id="sw">Meridian</b></div>
 <main id="home" class="view">
   <div id="hero"><img alt=""><img alt=""></div>
   <div class="top">
     <button class="ic snd" aria-label="Ljud"></button>
     <button class="ic full" aria-label="Helskärm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-  <div class="brand"><h1>Meridian</h1><p>Flaggor och platser från hela världen. Ju snabbare du svarar, desto fler poäng.</p></div>
+  <div class="brand"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 126" id="lm" aria-hidden="true"><clipPath id="m2"><circle cx="50" cy="48" r="35"/></clipPath><path fill="#e6ff6b" d="M50 123C35 101 4 80 4 48a46 46 0 0 1 92 0c0 32-31 53-46 75z"/><g clip-path="url(#m2)"><path fill="#05262b" d="M10 8h80v80H10z"/><g><path fill="#f3f7f4" d="M-90 37q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V97H-90z"/><path fill="#ff6b4a" d="M-90 59q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V119H-90z"/></g><ellipse cx="50" cy="48" rx="15" ry="36" fill="none" stroke="#e6ff6b" stroke-width="3.6"/></g></svg><span id="lw">Meridian</span></h1><p>Flaggor och platser från hela världen. Ju snabbare du svarar, desto fler poäng.</p></div>
   <section id="setup" aria-label="Spelinställningar">
     <div class="row"><span>Kategori</span><div class="seg" data-k="cat"><button data-v="mix">Blandat</button><button data-v="f">Flaggor</button><button data-v="p">Platser</button></div></div>
     <div class="row"><span id="lenlab">Frågor</span><div class="seg" data-k="len"><button data-v="10">10</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="0">Alla</button></div></div>
