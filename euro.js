@@ -152,48 +152,39 @@ const club=(cv,seed)=>{
         if(f.ar)for(const m of f.ph>.28?[f.ph>.4?1:-1]:[-1,1]){g.lineWidth=hr*.66;g.beginPath();g.moveTo(x+m*hr*1.45,y+hr*1.9);g.lineTo(x+m*hr*1.95,y+hr*.05);g.stroke();g.lineWidth=hr*.5;g.beginPath();g.moveTo(x+m*hr*1.95,y+hr*.05);g.lineTo(x+m*hr*1.25+w,y-hr*1.95);g.stroke();g.beginPath();g.arc(x+m*hr*1.2+w,y-hr*2.2,hr*.36,0,Math.PI*2);g.fill()}}}
   };return draw};
 
-// ---------- egenkomponerat danskomp, nytt för varje fråga (inga inspelningar från låtarna)
-// Fri musik från Wikimedia Commons. [spår, artist, filnamn, mapp, licens, längd i sekunder]
-const MUSIK=[
- ['Disfónica','Sonatema','Sonatema - Disfónica.wav','8/8e','CC0',296],
- ['Hyper Eurobeat Snow Track','Komiku',"Komiku - CHIEN SNOWBOARD 96' Demo Edition Official Soundtrack - 07 Hyper Eurobeat Snow Track.ogg",'f/fd','CC0',69],
- ['Party','Atomic cat','Atomic cat - TranceGression 05 - Party.ogg','6/6e','CC BY-SA 3.0',205],
- ['Trance D Base Dance','Frank Nora','Frank Nora - Trance D Base Dance.ogg','b/b2','CC0',330],
- ['Dark Heart','Atomic cat','Atomic cat - TranceGression 01 - Dark Heart.ogg','1/1f','CC BY-SA 3.0',246],
- ['High Technologic Beat Explosion','Loyalty Freak Music','Loyalty Freak Music - 02 - High Technologic Beat Explosion.ogg','a/ad','CC0',221],
- ['House Music Demo','Wickethewok','House Music Demo.ogg','8/88','CC BY-SA 3.0',382]];
-const mfil=m=>{const f=encodeURIComponent(m[2].replaceAll(' ','_')).replaceAll("'",'%27');return`https://upload.wikimedia.org/wikipedia/commons/transcoded/${m[3]}/${f}/${f}.mp3`};
-const Beat=(()=>{let ac,bus,tm=0,at=0,step=0,t0=0,bpm=136,S=null;
-  const hz=n=>440*2**((n-69)/12);
-  const PR=[[0,-4,3,-2],[0,3,-2,-4],[0,-2,-4,-2],[0,5,-4,-2],[0,-4,-2,3]];
-  const LE=['x..x..x.x..x..x.','x.x..x.x..x.x.x.','..x.x..x..x.x.xx','x..xx..x.x..x.x.'];
-  const tone=(t,f,d,v,type,cut,det=0)=>{const o=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;l.type='lowpass';l.frequency.setValueAtTime(cut,t);l.frequency.exponentialRampToValueAtTime(Math.max(200,cut*.35),t+d);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(l).connect(g).connect(bus);o.start(t);o.stop(t+d+.02)};
-  let nz;const noise=(t,d,v,hp)=>{if(!nz){nz=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const a=nz.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
-    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+d);s.connect(f).connect(g).connect(bus);s.start(t);s.stop(t+d)};
-  const kick=t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(46,t+.11);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g).connect(bus);o.start(t);o.stop(t+.26)};
-  const play=(s,t)=>{const q=s%16,bar=(s/16|0),root=S.key+S.pr[bar%4],maj=[3,-4,-2,5].includes(S.pr[bar%4])&&S.pr[bar%4]!==5,ch=[0,maj?4:3,7,12,maj?16:15,19];
-    if(q%4===0)kick(t);if(q%4===2)noise(t,.09,.2,7500);if(q%8===4)noise(t,.15,.3,1500);if(q%2)noise(t,.025,.06,9500);
-    if(q%4!==0)tone(t,hz(root-24+(q%4===3?12:0)),.13,.34,'sawtooth',900);
-    if(S.le[q]==='x'){const n=root+12+ch[(q*S.m+bar*2+S.o)%6];for(const d of[-9,9])tone(t,hz(n),.17,.075,'sawtooth',5200,d)}
-    if(q===0||q===6||q===12)for(const n of ch.slice(0,3))tone(t,hz(root+n),.2,.055,'square',2600)};
-  const loop=()=>{const d=60/bpm/4;while(at<ac.currentTime+.18){play(step++,at);at+=d}};
-  // riktig musik i ett ljudelement; kompet ovan tar över om spåret inte går att hämta
-  const el=new Audio();el.preload='auto';let vakt=0,ton=0,fel=0,redo=false,nr=Math.random()*MUSIK.length|0;
-  const spela=reserv=>{const m=MUSIK[nr++%MUSIK.length],från=m[5]*(.2+Math.random()*.5);let klar=false;
-    const ge=()=>{if(klar)return;klar=true;clearTimeout(vakt);if(++fel>2)el.src='';el.pause();reserv()};
-    el.onerror=()=>{if(el.src.startsWith('http'))ge()};
-    el.onplaying=()=>{if(klar)return;klar=true;fel=0;clearTimeout(vakt);Beat.spår=m[1]+', '+m[0];Beat.nytt?.();clearInterval(ton);ton=setInterval(()=>{el.volume=Math.min(.8,el.volume+.08);if(el.volume>=.8)clearInterval(ton)},30)};
-    clearInterval(ton);el.volume=0;el.src=mfil(m)+'#t='+från.toFixed(1);el.play()?.catch(()=>{});vakt=setTimeout(ge,3500)};
+// scenen rör sig i den här takten
+const Beat=(()=>{let t0=0;return{start(){t0=performance.now()},stop(){},get now(){return(performance.now()-t0)/60000*132}}})();
+
+// ---------- den riktiga låten, i YouTubes egen spelare. En video per låt, i samma ordning som SONGS
+const VIDEO=`HEXWRTEbj1I xyaGQPjXGyE 6BdnVwqXXWU tHHnNQN28v0 JYIaWeVL1JM nm6DO_7px1I O_C8-5L989k sOTQsdwEdk8 ZMtf_ouMTHw M9gZjNfMVWQ
+zvua8yGbdNc OnT58cIJSpw NHPMWAoAQVI CrChA17AWLc ViP87WipSm0 b9McVO9hpUE r6FVk2k4qsM iPOmFUid3vA ecrf9uoHSTc 0EGU06AJDzM
+YIWRIcSZG_w K9Tw8baMPpM 7w1HeDqYCU4 40PrtbnxH_Y D4w39lLGtJQ svnE-eQVtPM oW0VovnyjPY pKxJca7LLNM n1dk78L0XzI mOYZaiDZ7BM
+_YuJZzuHDf8 6FwmM93jgUo d73tiBBzvFM iqu132vTl5Y HWjCStB6k4o wh-07BzfgYY Pav2f4b-1ZE vWgMnubJ4dQ 68ugkg9RePc zQ6HBbyJR34
+ZyhrYis509A -1jPUB7gRyg LrgCGtMFeyU Lgs9QUtWc3M 6Zbi0XmGtMw hlv672jqbtE 5RQxHyCTi18 Hy8kmNEo1i8 02vDkMEdIkY ohfSJC44oe8
+YVxXbTk-zsQ hHvfOeS5SwA y3KihWJRh6U mS1dAovhXOc OD8nrqhorHg Duf6t8CNt2o DvyCbevQbtI GtyiRvB5vCo 8DNQRtmIMxk Oe-Jb33oI_4
+QFeR33I0HPs vuo8kD5zF5I nphK5Ke3-Xc V-rS174AUT0 _vkVXbtqLpI ZlYDqL_mudI rqs6pverp5U wgAKnsO6N-s XTjJ2_P5P4U 6uTW4EKz7tw
+2wyv52Ahry0 rAnmLLRphqo FenKVtzRr0I wRAGyy7MUwY dSy2DcATYUo 7Twnmhe948A cu5K0j_dOvA tHOgkgnZAdc 9cQlVww0zKo p3l7fgvrEKM
+kxENQpNO6LM ri6Efk1SPJc kKqsV3t94PY HAiHEQblKeQ UUW8hXdcwRc nmYi5u9BhtI P8JEm4d6Wu4 bfMqkPmipbo AoE9vG1rz1s JLn41NINi6g
+gdww1cYTQB4 evUxflgFrFs 2GV_5dRrWH4 UiiPSzrSFnY bSP3HLWOalI OyDWaLSGtEE IBnshjEceKA 7uhWJATdXMA 6M3Kg1_5xFw o1ukQ3KG9-k`.split(/\s+/);
+const Tv=(()=>{
+  let p=null,laddar=null,stopp=false,spelat=false,vill=null,klar=null,nu='',vakt=0;const box=()=>document.getElementById('tv');
+  // spelaren hämtas först när en eurodancefråga ska visas, och samma spelare används sen hela tiden
+  const hämta=()=>laddar??=new Promise(ok=>{const nej=()=>{stopp=true;ok(false)},t=setTimeout(nej,8000);
+    window.onYouTubeIframeAPIReady=()=>{p=new YT.Player('tvp',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,controls:1,fs:0,iv_load_policy:3,origin:location.origin},
+      events:{onReady(){clearTimeout(t);stopp=false;ok(true)},onStateChange(e){if(e.data===1){if(!vill){p.pauseVideo();return}spelat=true;box().classList.remove('tyst');slut(true);if(document.activeElement?.tagName==='IFRAME')window.focus()}},onError(){slut(false)}}})};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(t);nej()};document.head.append(s)});
+  const slut=v=>{clearTimeout(vakt);const k=klar;klar=null;if(!v)Tv.göm();k?.(v)};
   return{
-    spår:'',
-    // mobiler släpper bara fram ljud som väckts av ett tryck
-    vakna(){if(redo)return;redo=true;try{el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';el.play()?.catch(()=>{})}catch{}},
-    start(seed,ljud){this.stop();if(ljud&&fel<3&&navigator.onLine!==false){t0=performance.now();bpm=132;spela(()=>this.komp(seed,ljud))}else this.komp(seed,ljud)},
-    komp(seed,ljud){this.tyst();t0=performance.now();bpm=128+seed*7%15;if(!ljud)return;try{
-      ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-      bus=ac.createGain();const c=ac.createDynamicsCompressor();bus.gain.value=.42;bus.connect(c).connect(ac.destination);
-      S={key:57+seed*5%8,pr:PR[seed%5],le:LE[(seed>>1)%4],m:[1,2,5][seed%3],o:seed%4};step=0;at=ac.currentTime+.05;loop();tm=setInterval(loop,60)}catch{}},
-    stop(){clearTimeout(vakt);clearInterval(ton);el.onplaying=el.onerror=null;if(!el.paused)el.pause();this.spår='';this.tyst()},
-    tyst(){clearInterval(tm);tm=0;if(bus){try{bus.gain.setTargetAtTime(0,ac.currentTime,.03);const b=bus;setTimeout(()=>b.disconnect(),300)}catch{}bus=null}},
-    get now(){return(performance.now()-t0)/60000*bpm}}})();
+    get ok(){return!stopp},hämta,
+    visa(){if(!stopp)document.getElementById('wrap').classList.add('tvon')},
+    göm(){document.getElementById('wrap').classList.remove('tvon')},
+    async ladda(i){if(await hämta()&&!vill)try{nu=VIDEO[i];p.cueVideoById({videoId:nu,startSeconds:START[i]??50})}catch{}},
+    // lovar true när låten hörs, false om den inte går att spela
+    async spela(i,ljud){const v=vill={};if(!await hämta()){this.göm();return false}if(vill!==v)return false;this.visa();
+      return new Promise(ok=>{klar=ok;try{ljud?p.unMute():p.mute();ljud&&p.setVolume(100);nu=VIDEO[i];p.loadVideoById({videoId:nu,startSeconds:START[i]??50})}catch{return slut(false)}
+        // mobiler kan kräva ett tryck på videon första gången
+        vakt=setTimeout(()=>{if(vill!==v)return;box().classList.add('tyst');vakt=setTimeout(()=>{const k=klar;klar=null;box().classList.remove('tyst');k?.(null)},spelat?1500:6000)},2600)})},
+    paus(){try{p?.pauseVideo?.()}catch{}},igen(){if(vill)try{p?.playVideo?.()}catch{}},
+    ljud(på){try{på?p?.unMute?.():p?.mute?.()}catch{}},
+    stopp(){vill=null;clearTimeout(vakt);klar=null;this.paus();this.göm();box()?.classList.remove('tyst')}}})();
+const START={};

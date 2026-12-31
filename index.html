@@ -221,6 +221,27 @@ const splashOn=Promise.race([Promise.all(LK.map(k=>new Promise(r=>{const i=new I
 .et b{display:block;font-weight:700;font-style:italic;letter-spacing:-.045em;line-height:.92;color:#fff;text-wrap:balance;font-size:clamp(34px,min(calc(134cqw/var(--n,8)),25cqh),210px);text-shadow:.045em .04em 0 #ff2fa8,-.035em -.02em 0 #14c8ffcc,0 .04em .5em #12022ecc}
 .et span{display:inline-block;margin-top:.5em;font-weight:700;font-size:clamp(20px,min(6cqw,9cqh),60px);line-height:1.1;background:#c8ff2e;color:#16032f;padding:.18em .5em;transform:skewX(-9deg)}
 .et.in{animation:up .3s ease-out}
+ /* videon ligger alltid fri, inget läggs ovanpå den */
+#tv{position:absolute;z-index:2;top:0;left:0;width:100%;height:clamp(200px,calc(100cqh - 104px),56.25cqw);background:#000;visibility:hidden}
+#tv iframe,#tvp{display:block;width:100%;height:100%;border:0}
+.tvon #tv{visibility:visible}
+#tvh{display:none}
+.tvon #stage.euro{display:block;padding:0}
+.tvon .et,.tvon #tvh{position:absolute;left:0;right:0;top:clamp(200px,calc(100cqh - 104px),56.25cqw);bottom:0;max-width:none;transform:none;flex-direction:column;justify-content:center;align-items:start;gap:7px;padding:4px var(--r) 4px var(--l)}
+.tvon .et{display:flex}
+.tvon .et b{font-size:clamp(22px,min(calc(118cqw/var(--n,8)),40px),40px)}.tvon .et span{margin:0;font-size:18px}
+.tvon #info{padding-top:8px;padding-bottom:10px;top:clamp(200px,calc(100cqh - 104px),56.25cqw);align-items:center;background:#16032fee}
+.tvon #info #pts{font-size:30px}.tvon #info #fact{font-size:17px;margin-top:3px}.tvon #info #by:empty{display:none}
+.tvon:has(#info:not([hidden])) .et,.tvon:has(#tv.tyst) .et{display:none}
+.tvon:has(#tv.tyst):not(:has(#info:not([hidden]))) #tvh{display:flex;z-index:1;font-weight:600;font-size:20px;color:#c8ff2e}
+@container (max-height:300px){.tvon #info #pts{font-size:24px}.tvon #info #fact{font-size:16px;margin-top:1px}.tvon #info{padding-top:4px;padding-bottom:6px}}
+@container (min-aspect-ratio:17/10) and (min-width:700px){
+ #tv{--h:min(calc(100cqh - 48px),calc(62cqw*.5625));top:calc(50% - var(--h)/2);left:var(--l);height:var(--h);width:calc(var(--h)*1.7778);border-radius:14px;overflow:hidden}
+ .tvon .et,.tvon #tvh,.tvon #info{--h:min(calc(100cqh - 48px),calc(62cqw*.5625));top:0;bottom:0;right:0;left:calc(var(--l) + var(--h)*1.7778);padding:20px var(--r) 20px 32px}
+ .tvon .et{gap:16px}.tvon .et b{font-size:clamp(26px,min(calc(52cqw/var(--n,8)),20cqh),96px)}.tvon .et span{font-size:clamp(20px,2cqw,38px)}
+ .tvon #info{flex-direction:column;justify-content:center;align-items:start;background:none}.tvon #info>div{flex:none}
+ .tvon #info #pts{font-size:clamp(38px,5cqw,90px)}.tvon #info #fact{font-size:clamp(18px,1.9cqw,32px)}
+}
 .yt{display:inline-block;color:#fff;font-weight:600;font-size:1.12em;padding:9px 0;text-underline-offset:3px}
 #info:not([hidden]){z-index:1}
 #wrap{position:relative;container-type:size;overflow:hidden}
@@ -294,6 +315,7 @@ const splashOn=Promise.race([Promise.all(LK.map(k=>new Promise(r=>{const i=new I
   </header>
   <div id="wrap">
     <div id="stage"></div>
+    <div id="tv"><div id="tvp"></div></div><p id="tvh">Tryck på videon för att höra låten</p>
     <div id="info" hidden><div aria-live="polite"><p id="pts"></p><p id="fact"></p><p id="by"></p></div><button class="cta" id="next"><span>Nästa</span></button></div>
   </div>
   <section id="ask">
@@ -411,10 +433,10 @@ body[data-view=rank] #rankv{display:block}
 <dialog id="pause"><h2>Pausat</h2><button class="cta" id="cont">Fortsätt</button><button class="ghost snd2">Ljud</button><button class="ghost" id="leave">Spara och avsluta</button></dialog>
 <dialog id="cred"><h2>Om bild och musik</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. På en del flygplan är texten suddad. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
 
-<script src="data.js?v=17"></script>
-<script src="fragor.js?v=17"></script>
-<script src="euro.js?v=17"></script>
-<script src="flags.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="fragor.js?v=18"></script>
+<script src="euro.js?v=18"></script>
+<script src="flags.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

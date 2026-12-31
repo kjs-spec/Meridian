@@ -60,7 +60,7 @@ const ding=k=>{beep(660*(1+Math.min(k,8)*.06),0,.18);beep(990*(1+Math.min(k,8)*.
 const thud=()=>{beep(196,0,.22,.14,'triangle');beep(147,.12,.34,.14,'triangle')};
 const paintSound=()=>{const on=set.sound;$('.snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="'+(on?'M15.5 9a4.2 4.2 0 010 6M18.3 6.5a8 8 0 010 11':'M16 9.5l5 5M21 9.5l-5 5')+'"/></svg>';
   $('.snd').setAttribute('aria-pressed',on);$('.snd2').textContent='Ljud: '+(on?'på':'av')};
-const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();if(!set.sound)Beat.stop();if(set.sound)ding(0)};
+const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();Tv.ljud(set.sound);if(set.sound)ding(0)};
 
 // ---------- start
 const active=()=>set.th.length?set.th:THEMES.map(h=>h.id);
@@ -171,7 +171,8 @@ const prep=()=>{                          // bygger frågan, klockan går först
   $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt" id="o${i}" disabled style="opacity:1"><kbd>${i+1}</kbd><span>${esc(o)}</span>${TICK}</button>`).join('');
   if(x.t==='q'){const h=themeOf(x);st.className='text';st.style.setProperty('--c',h.c);st.innerHTML=icon(h,'pic')+`<p class="qt">${esc(x.q)}</p>`;ready=Promise.resolve();cur.im=st.lastChild;return}
   if(x.t==='e'){st.className='euro';st.innerHTML=`<canvas></canvas><p class="et"><b>${esc(x.big)}</b>${x.sub?`<span>${esc(x.sub)}</span>`:''}</p>`;ready=Promise.resolve();cur.im=st.lastChild;
-    const L=x.big.length,w=Math.max(...x.big.split(/[\s-]/).map(v=>v.length));cur.im.style.setProperty('--n',Math.max(w,Math.min(L,Math.sqrt(L)*3.1)));startClub(x);return}
+    const L=x.big.length,w=Math.max(...x.big.split(/[\s-]/).map(v=>v.length));cur.im.style.setProperty('--n',Math.max(w,Math.min(L,Math.sqrt(L)*3.1)));startClub(x);
+    if(x.id[2]==='y'&&Tv.ok)Tv.visa();Tv.ladda(x.s2.i);return}
   const box=st.getBoundingClientRect(),ar=x.s?x.s[0]/x.s[1]:1.38,br=(box.width/box.height)||1.5;
   const vis=Math.min(ar/br,br/ar);
   st.className=flagged(x)?'flag':vis<.62?'fit':'';
@@ -180,13 +181,14 @@ const prep=()=>{                          // bygger frågan, klockan går först
   st.replaceChildren();if(x.s){const bg=new Image;bg.className='bg';bg.alt='';bg.src=im.src;st.append(bg)}
   im.style.opacity=0;st.append(im);cur.im=im;
 };
-// eurodance: scenen rör sig i takt med kompet
+// eurodance: vid årsfrågor hörs låten direkt, vid namnfrågor först efter svaret (videon visar ju namnet)
 let clubRaf=0,clubOn=false;
-const stopClub=()=>{clubOn=false;cancelAnimationFrame(clubRaf);Beat.stop()};
-const startClub=x=>{stopClub();clubOn=true;const cv=$('#stage canvas'),n=x.s2.i+(x.id[2]==='y'?50:0),d=club(cv,n);cv.setAttribute('role','img');Beat.nytt=()=>cv.setAttribute('aria-label','Diskoscen. Bakgrundsmusik: '+Beat.spår);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;Beat.start(n,set.sound);
+const stopClub=()=>{clubOn=false;cancelAnimationFrame(clubRaf);Tv.stopp()};
+const pausClub=()=>{cancelAnimationFrame(clubRaf);clubOn=false;Tv.paus()};
+const startClub=x=>{cancelAnimationFrame(clubRaf);clubOn=true;const cv=$('#stage canvas'),n=x.s2.i+(x.id[2]==='y'?50:0),d=club(cv,n);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;Beat.start();
   if(calm){d(.4);return}const f=()=>{if(!cv.isConnected)return;d(Beat.now);clubRaf=requestAnimationFrame(f)};f()};
 const ask=()=>{
-  const c=cur;phase='load';if(c.x.t==='e'&&!clubOn)startClub(c.x);
+  const c=cur;phase='load';if(c.x.t==='e'){if(!clubOn)startClub(c.x);if(c.x.id[2]==='y'&&Tv.ok)ready=Tv.spela(c.x.s2.i,set.sound)}
   ready.then(()=>{if(cur!==c)return;c.im.style.opacity='';c.im.classList.add('in');
     $$('.opt').forEach(b=>{b.disabled=false;b.style.opacity=''});
     phase='ask';c.t0=performance.now();c.last=99;if($('#pause').open||document.hidden)hold();raf=requestAnimationFrame(tick)},
@@ -214,12 +216,13 @@ const answer=k=>{
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').innerHTML=ok?`+${nf(pts+bonus)}<span class="won">${COIN}+${mynt}</span>`:k<0?'Tiden är ute':'Fel svar';
   $('#fact').textContent=x.t==='e'?x.p:x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
+  const sp=x.t==='e'&&Tv.ok;if(sp&&x.id[2]==='g')Tv.spela(x.s2.i,set.sound);
   $('#by').textContent=(bonus?`Varav ${bonus} för ${p.streak} rätt i rad. `:'')+(x.by?'Foto: '+x.by:'');
-  if(x.t==='e'){const a=document.createElement('a');a.className='yt';a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.s2.g+' '+x.s2.t);a.textContent='Hör låten på YouTube';a.onclick=()=>{clearTimeout(timer);$('#next').classList.remove('auto');stopClub()};$('#by').append(a)}
+  if(x.t==='e'&&(!sp||!$('#wrap').classList.contains('tvon')&&x.id[2]==='y')){const a=document.createElement('a');a.className='yt';a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.s2.g+' '+x.s2.t);a.textContent='Hör låten på YouTube';a.onclick=()=>{clearTimeout(timer);$('#next').classList.remove('auto');stopClub()};$('#by').append(a)}
   hud();$('#bar').style.setProperty('--p',G.each?(G.i%G.each+1)/G.each:(G.i+1)/G.q.length);
   const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':G.each&&(G.i+1)%G.each===0?'Klar':'Nästa';
   if(last)save('game',null);else{save('game',{...G,i:G.i+1});preload(G.i+1);preload(G.i+2)}
-  auto(ok?3200:4600)};
+  auto(sp?x.id[2]==='g'?11000:6000:ok?3200:4600)};
 const auto=d=>{const n=$('#next');clearTimeout(timer);n.style.setProperty('--d',d+'ms');n.classList.remove('auto');n.offsetWidth;n.classList.add('auto');timer=setTimeout(next,d)};
 const next=()=>{
   if(phase!=='done')return;clearTimeout(timer);$('#next').classList.remove('auto');G.i++;
@@ -280,9 +283,9 @@ $('#rall').onclick=()=>{purse={};pick=null;save('coins',null);$('#resetd').close
 $('#rno').onclick=()=>$('#resetd').close();
 
 // ---------- paus, tangenter, skärm
-const pause=()=>{if(phase==='end'||$('#pause').open)return;hold();Beat.stop();clearTimeout(timer);$('#next').classList.remove('auto');$('#pause').showModal()};
+const pause=()=>{if(phase==='end'||$('#pause').open)return;hold();pausClub();clearTimeout(timer);$('#next').classList.remove('auto');$('#pause').showModal()};
 $('#pause').addEventListener('close',()=>{if(document.body.dataset.view!=='play')return;
-  if(cur?.x.t==='e'&&phase!=='count')startClub(cur.x);
+  if(cur?.x.t==='e'){startClub(cur.x);Tv.igen()}
   if(phase==='ask')release();else if(phase==='count')countdown();else if(phase==='done')auto(2500)});
 const leave=()=>{cancelAnimationFrame(raf);clearTimeout(timer);
   if(phase!=='done'&&G.log.length)save('game',{...G});
@@ -298,13 +301,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.view==
   if('123'.includes(e.key)&&phase==='ask'){answer(e.key-1)}
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&phase==='done'){e.preventDefault();next()}
   else if(e.key==='Escape'){e.preventDefault();pause()}});
-document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!=='play')return;if(document.hidden){hold();Beat.stop()}else if(!$('#pause').open){if(cur?.x.t==='e'&&phase==='ask')startClub(cur.x);release()}});
+document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!=='play')return;if(document.hidden){hold();pausClub()}else if(!$('#pause').open){if(cur?.x.t==='e'){startClub(cur.x);Tv.igen()}release()}});
 const fs=$('.full'),el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
 if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))fs.hidden=true;
 fs.onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;try{const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):req.call(el);r?.catch?.(()=>{})}catch{}};
 $('#cred ul').innerHTML=[...PICS,...COVERS].map(x=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.f.replaceAll(' ','_')))}">${esc(x.t==='l'?x.p+', '+x.a:x.a)}</a><br>${esc(x.by)}, ${esc(x.li)}</li>`).join('');
-$('#cred ul').insertAdjacentHTML('beforebegin','<p>Musiken till 90-tals eurodance är fri musik från Wikimedia Commons. Det är bakgrundsmusik i rätt stil, inte låtarna i frågorna.</p><ul>'+MUSIK.map(m=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(m[2].replaceAll(' ','_')).replaceAll("'",'%27'))}">${esc(m[0])}</a><br>${esc(m[1])}, <a target="_blank" rel="noopener" href="https://creativecommons.org/${m[4]==='CC0'?'publicdomain/zero/1.0':'licenses/by-sa/3.0'}/">${m[4]}</a></li>`).join('')+'</ul>');
-addEventListener('click',()=>Beat.vakna(),{once:true});
+$('#cred ul').insertAdjacentHTML('beforebegin','<p>Låtarna i 90-tals eurodance spelas från YouTube i deras egen spelare. Inget ljud ligger i spelet.</p>');
 $('#credbtn').onclick=()=>$('#cred').showModal();$('#credx').onclick=()=>$('#cred').close();
 
 window.claude?.hot?.snapshot?.(()=>({}));  // spelet sparas själv efter varje svar

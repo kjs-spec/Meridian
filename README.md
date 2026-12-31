@@ -17,4 +17,4 @@ Varje 100 poäng ger ett guldmynt. Mynten sparas per namn i webbläsaren och lyf
 
 ## Musik
 
-Musiken i temat 90-tals eurodance är fri musik (CC0 och CC BY-SA) som spelas direkt från Wikimedia Commons. Artister och licenser står i `euro.js` och i spelet. Går den inte att hämta spelas ett eget komp i stället.
+Låtarna i 90-tals eurodance spelas i YouTubes egen inbäddade spelare. Vid "Vilket år kom låten?" hörs låten direkt. Vid "Vad heter låten?" kommer den efter svaret, eftersom videon visar namnet. Video per låt står i `VIDEO` i `euro.js`.
