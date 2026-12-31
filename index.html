@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blixtkoll</title>
-<meta name="claude:search" content="Blixtkoll är ett frågespel på svenska med 16 teman som går att blanda fritt: Året 2026, flaggor, platser, huvudstäder, städer i Sverige och världen, kända personer, händelser genom åren, bilmodeller, djur, film och tv, musik, sport, mat, rymd och svensk historia. Tre svar mot klockan, barn- och vuxennivå, en till sex spelare. För mobil, dator och storskärm. Frågesport, quiz, musikquiz, nyårsquiz.">
+<meta name="claude:search" content="Blixtkoll är ett frågespel på svenska med 17 teman som går att blanda fritt: Året 2026, flaggor, platser, huvudstäder, städer i Sverige och världen, kända personer, händelser genom åren, bilmodeller, djur, film och tv, musik, sport, mat, rymd, svensk historia och flygbolag. Samla guldmynt och klättra i nivåer. Tre svar mot klockan, barn- och vuxennivå, en till sex spelare. För mobil, dator och storskärm. Frågesport, quiz, musikquiz, nyårsquiz.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05262b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,9 +21,9 @@
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="start/828.png">
 <link rel="apple-touch-icon" href="icon-180.png?v=9">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="Frågespel med 16 teman att blanda fritt, mot klockan. Nu med Året 2026.">
+<meta name="description" content="Frågespel med 17 teman att blanda fritt, mot klockan. Nu med Året 2026.">
 <meta property="og:title" content="Blixtkoll">
-<meta property="og:description" content="Frågespel med 16 teman att blanda fritt, mot klockan. Nu med Året 2026.">
+<meta property="og:description" content="Frågespel med 17 teman att blanda fritt, mot klockan. Nu med Året 2026.">
 <meta property="og:image" content="https://kjs-spec.github.io/Meridian/dela.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
@@ -87,6 +87,7 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 .tm[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--c)}
 .tm[aria-pressed=true]::after{content:"";position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2305262b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4L18 8'/%3E%3C/svg%3E") center/100%}
 .tm.big{grid-column:1/-1;min-height:118px;padding:14px;font-size:27px;letter-spacing:-.025em;gap:3px}
+.tm.wide{grid-column:1/-1}
 .tm.big::before{background:linear-gradient(75deg,#04181be0,#04181b80 38%,#04181b00 66%)}
 .tm.big small{font-size:15px;font-weight:500;letter-spacing:0}
 .two{display:grid;gap:12px}
@@ -112,6 +113,7 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  .brand h1{font-size:clamp(60px,8vw,190px)}
  #setup{align-content:safe center;gap:clamp(10px,1.7vh,26px);background:var(--bg);padding:clamp(20px,3vh,60px) clamp(28px,2.4vw,56px);font-size:clamp(17px,1.05vw,24px)}
  .row{grid-template-columns:1fr;gap:8px}.two{grid-template-columns:1fr 1fr;gap:16px}
+ #themes .big{grid-column:span 4}#themes .wide{grid-column:auto}
  #themes{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,.75vw,18px)}
  .tm{min-height:clamp(96px,11vh,190px);font-size:clamp(15px,1vw,23px);padding:clamp(9px,.7vw,16px)}
  .tm.big{min-height:clamp(96px,11.5vh,200px);font-size:clamp(26px,2vw,46px);padding:clamp(14px,1vw,24px)}.tm.big small,#start small{font-size:clamp(15px,.95vw,21px)}
@@ -180,6 +182,7 @@ const splashOn=Promise.race([Promise.all(LK.map(k=>new Promise(r=>{const i=new I
     <div class="row"><span>Antal spelare</span><div class="seg" data-k="n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
     <div id="names"></div>
     <p id="lvnote" hidden>Barn: enklare frågor och 50 % mer tid.</p>
+    <button id="purse"></button>
     <div class="tmh"><h2>Välj teman</h2><button id="mix">Blanda alla</button></div>
     <div id="themes" role="group" aria-label="Teman, välj ett eller flera"></div>
     <div class="two"><div class="row"><span id="lenlab">Frågor</span><div class="seg" data-k="len"><button data-v="10">10</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="0">Alla</button></div></div>
@@ -337,16 +340,70 @@ dialog h2{font-size:28px;line-height:1.1;margin-bottom:14px}
 </style>
 <main id="end" class="view">
   <section class="sum"><h2 id="rank"></h2><div id="total"></div><div id="board"></div><div class="facts" id="facts"></div></section>
+  <button id="torank" aria-label="Visa rankningen"><span id="gain"></span><span class="go">Se rankningen<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></button>
   <div class="acts"><button class="cta" id="again">Spela igen</button><button class="ghost" id="home2">Till start</button></div>
   <section class="rev"><h2>Dina svar</h2><div id="list"></div></section>
 </main>
 
+<style>
+#purse,#torank{width:100%;text-align:left;border-radius:16px;background:linear-gradient(100deg,#3a2f0c,#14383a 70%);box-shadow:inset 0 0 0 1.5px #ffd24a66}
+#purse{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px 9px 11px;transition:transform .12s}
+#purse:active,#torank:active{transform:scale(.985)}
+.badge{width:42px;height:auto;display:block;flex:none}.coin{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.pt{display:grid;gap:5px}.pt>b{font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt small{display:flex;gap:6px;align-items:center;font-size:14.500px;line-height:1.1;font-weight:600;white-space:nowrap;overflow:hidden}.pt small span{color:var(--mut);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.cbar{display:block;height:7px;border-radius:7px;background:#ffffff26;overflow:hidden}.cbar::after{content:"";display:block;height:100%;border-radius:7px;width:max(7px,calc(var(--p)*100%));background:#ffd24a;transition:width .8s}
+.go{display:flex;align-items:center;gap:3px;font-weight:700;color:#ffd24a}.go svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.won{display:inline-flex;align-items:center;gap:.2em;margin-left:.5em;font-size:.58em;color:#ffd24a;vertical-align:.12em;letter-spacing:0;animation:pop .45s .1s both}
+#torank{display:grid;gap:14px;width:auto;margin:20px var(--r) 0 var(--l);padding:16px 18px}
+#gain{display:grid;gap:14px}.gr{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center}.gr .badge{width:46px}
+#gain strong{font-size:clamp(24px,2vw,38px);display:flex;gap:6px;align-items:center;color:#ffd24a}#gain .pt small{white-space:normal;color:var(--mut);font-weight:400}
+#gain .cbar::after{animation:cb 1s .3s both cubic-bezier(.2,.7,.2,1)}@keyframes cb{from{width:7px}}
+body[data-view=rank] #rankv{display:block}
+#rankv{overflow-y:auto;background:var(--bg);padding:calc(var(--t) + 14px) var(--r) calc(var(--b) + 30px) var(--l)}
+.rh{display:flex;align-items:center;gap:14px;margin-bottom:16px}.rh h1{font-size:clamp(28px,2.800vw,52px);letter-spacing:-.03em;line-height:1}.rh .ic{background:var(--bg2)}
+#me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-radius:22px;background:linear-gradient(110deg,#3a2f0c,#14383a 75%);box-shadow:inset 0 0 0 1.5px #ffd24a66}
+#me .badge{width:clamp(92px,8vw,150px)}#me h2{font-size:clamp(31px,3vw,56px);letter-spacing:-.035em;line-height:1.05;margin:1px 0 11px}#me p{font-weight:600}#me .cbar{height:10px}#me .sm{font-weight:400;color:var(--mut);margin-top:9px;line-height:1.35}#me .sm b{color:var(--ink);margin-left:5px}
+#rankv h3{font-size:21px;letter-spacing:-.02em;margin:26px 0 10px}
+#rankv ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#plist button{width:100%;display:grid;grid-template-columns:20px 34px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:8px 14px;min-height:60px;border-radius:14px;background:var(--bg2)}
+#plist button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffd24a}
+#plist em{font-style:normal;font-weight:700;color:var(--mut)}#plist .badge,#ladder .badge{width:34px}#plist b,#ladder b{display:block;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rankv small{color:var(--mut);font-size:14.500px;display:block;line-height:1.2}#plist strong{display:flex;gap:6px;align-items:center}
+.none{color:var(--mut)}
+#ladder li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;padding:7px 14px;border-radius:14px;min-height:56px;position:relative}
+#ladder li:not(:last-child)::after{content:"";position:absolute;left:30px;top:calc(100% - 5px);height:18px;width:3px;border-radius:3px;background:var(--bg2)}
+#ladder .done::after,#ladder li.now::after{background:#ffd24a!important}
+#ladder .now{background:var(--bg2);box-shadow:inset 0 0 0 2px #ffd24a}#ladder .lock .badge{filter:grayscale(1) brightness(.75);opacity:.6}#ladder .lock b{color:var(--mut)}
+.who{display:flex;gap:5px;flex-wrap:wrap;justify-content:end;max-width:44vw}.who u{text-decoration:none;font-weight:700;font-size:14px;background:#ffd24a;color:#2b2000;border-radius:20px;padding:3px 10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reset{margin-top:26px;width:100%}
+@media (min-width:760px){.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,80px);align-items:start}#rankv .rg h3:first-child{margin-top:0}#rankv{font-size:clamp(17px,1.05vw,24px)}#reset{width:auto}.who{max-width:20vw}}
+@media (min-width:900px) and (min-height:521px){#purse{padding:7px 14px}.pt>b{font-size:1.1em}.acts{padding-top:18px}#gain{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px 50px}}
+@media (min-width:900px) and (min-height:521px) and (max-height:920px){#purse .badge{width:34px}#purse{padding:5px 14px}#setup .row{grid-template-columns:auto minmax(0,1fr);gap:12px}#setup .two{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}.two .seg button{padding:0}#themes .tm{min-height:70px}#setup{gap:8px;padding-top:12px;padding-bottom:12px}.tmh{margin-top:0}}
+#up{position:fixed;inset:0;z-index:15;background:#031a1ef5;display:grid;place-content:center;justify-items:center;gap:26px;padding:24px;text-align:center;overflow:hidden;animation:in .25s}
+#upin{position:relative;display:grid;gap:12px;justify-items:center;font-size:clamp(20px,1.800vw,34px)}#upin h2{font-size:clamp(46px,8vw,130px);letter-spacing:-.045em;line-height:1}#up.one .badge{width:min(46vw,30vh,300px);animation:bd .7s .1s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes bd{from{opacity:0;transform:scale(.3) rotate(-14deg)}}
+#up .gr{text-align:left;width:min(84vw,420px);grid-template-columns:56px 1fr}#up .gr .badge{width:56px}
+#upok{position:relative;min-width:min(80vw,340px)}
+#rain span{position:absolute;top:-60px;font-size:calc(var(--s)*30px);animation:rain 2.200s ease-in both}@keyframes rain{to{transform:translateY(calc(100vh + 90px)) rotate(300deg)}}
+#resetd[open]{display:grid;gap:12px}#resetd h2,#resetd p{margin:0}#resetd p{color:var(--mut);margin-bottom:6px}.dang{min-height:56px;border-radius:14px;background:var(--no);color:#2b0505;font-weight:700}#resetd .ghost{min-height:56px}
+@media (orientation:landscape) and (max-height:520px){#up{gap:12px}#up.one .badge{width:84px}#upin{gap:4px}#upin h2{font-size:44px}}
+@media (prefers-reduced-motion:reduce){#rain{display:none}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mt0" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0b27f"/><stop offset=".5" stop-color="#b9713c"/><stop offset="1" stop-color="#e09a62"/></linearGradient><linearGradient id="mt1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9fb3ba"/><stop offset="1" stop-color="#e4edf0"/></linearGradient><linearGradient id="mt2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#eea913"/><stop offset="1" stop-color="#ffdf6e"/></linearGradient><linearGradient id="mt3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6ff6b"/><stop offset=".5" stop-color="#5fe0e6"/><stop offset="1" stop-color="#c9a6ff"/></linearGradient></defs></svg>
+<main id="rankv" class="view">
+  <header class="rh"><button class="ic" id="rankx" aria-label="Tillbaka"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Rankning</h1></header>
+  <div class="rg"><section><div id="me"></div><h3>Spelare</h3><ul id="plist"></ul><button class="ghost" id="reset">Nollställ</button></section>
+  <section><h3>Nivåer</h3><ul id="ladder"></ul></section></div>
+</main>
+<div id="up" hidden role="dialog" aria-label="Ny nivå"><div id="rain" aria-hidden="true"></div><div id="upin"></div><button class="cta" id="upok">Fortsätt</button></div>
+<dialog id="resetd"><h2>Nollställa?</h2><p>Guldmynten och nivåerna försvinner. Det går inte att ångra.</p><button class="dang" id="r1"></button><button class="dang" id="rall"></button><button class="ghost" id="rno">Avbryt</button></dialog>
 <dialog id="pause"><h2>Pausat</h2><button class="cta" id="cont">Fortsätt</button><button class="ghost snd2">Ljud</button><button class="ghost" id="leave">Spara och avsluta</button></dialog>
 <dialog id="cred"><h2>Om bilderna</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
 
-<script src="data.js?v=10"></script>
-<script src="fragor.js?v=10"></script>
-<script src="flags.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="fragor.js?v=11"></script>
+<script src="flags.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
