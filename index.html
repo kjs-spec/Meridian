@@ -194,6 +194,16 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 .opt.ok svg,.opt.no svg{visibility:visible}
 .opt.ok kbd,.opt.no kbd{color:inherit;background:#0002}
 #turn{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;gap:10px}
+#standby{position:absolute;inset:0;z-index:6;overflow-y:auto;background:var(--bg);display:grid;align-content:safe center;justify-items:center;text-align:center;gap:clamp(8px,1.6vh,20px);padding:calc(var(--t) + 74px) var(--r) calc(var(--b) + 24px) var(--l)}
+#sbtop{font-size:clamp(20px,2.2vw,44px);font-weight:600;color:var(--hi)}
+#sbname{text-wrap:balance;font-size:clamp(50px,8.4vw,150px);line-height:1;letter-spacing:-.04em;font-weight:700;max-width:100%;overflow-wrap:anywhere;animation:pop .35s}
+#sbinfo{font-size:clamp(18px,1.6vw,32px);color:var(--mut)}
+#sbgo{width:min(100%,clamp(320px,26vw,560px));min-height:clamp(66px,8.4vh,120px);font-size:clamp(24px,2vw,44px);margin-top:10px}
+#sbgo:disabled{opacity:.5}
+#sbquit{position:absolute;top:calc(var(--t) + 12px);left:var(--l)}
+#sblist{list-style:none;margin:14px 0 0;padding:0;width:min(100%,clamp(320px,26vw,560px));font-size:clamp(17px,1.4vw,28px)}
+#sblist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+@media (orientation:landscape) and (max-height:520px){#standby{padding-top:16px;padding-bottom:16px}#sbname{font-size:56px}#sbgo{min-height:58px;margin-top:0}#sblist{margin-top:4px}#sblist li{padding:4px 0}}
 #turn b{font-size:clamp(56px,13vw,220px);line-height:1;letter-spacing:-.04em;animation:pop .3s;overflow-wrap:anywhere}
 #turn span{font-size:clamp(20px,2.2vw,44px);color:var(--mut)}
 @media (min-width:760px) and (min-height:521px){
@@ -227,6 +237,12 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
     <div class="qrow"><h2 id="q"></h2><span id="worth"></span></div>
     <div id="opts"></div>
   </section>
+  <div id="standby" hidden>
+    <button class="ghost" id="sbquit">Avbryt</button>
+    <p id="sbtop"></p><strong id="sbname"></strong><p id="sbinfo"></p>
+    <button class="cta" id="sbgo">Start</button>
+    <ol id="sblist"></ol>
+  </div>
   <div id="turn" hidden><b></b><span></span></div>
 </main>
 
@@ -270,8 +286,8 @@ dialog h2{font-size:28px;line-height:1.1;margin-bottom:14px}
 <dialog id="pause"><h2>Pausat</h2><button class="cta" id="cont">Fortsätt</button><button class="ghost snd2">Ljud</button><button class="ghost" id="leave">Spara och avsluta</button></dialog>
 <dialog id="cred"><h2>Om bilderna</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
 
-<script src="data.js?v=5"></script>
-<script src="flags.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="flags.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@ const paintHome=()=>{
   paintNames();
   $('[data-k=len] [data-v="0"]').textContent=set.n>1?'Max':'Alla';
   $('#stat').textContent=known.size?`${known.size} av ${ALL.length} klarade`:`${pool(set.n>1?'v':lvOf(0)).length} frågor`;
-  const g=load('game',null),r=$('#resume');r.hidden=!g;if(g)r.textContent=`Fortsätt på fråga ${g.i+1} av ${g.q.length}`};
+  const g=load('game',null),r=$('#resume');r.hidden=!g;if(g)r.textContent=g.each&&g.pl.length>1?`Fortsätt med ${g.pl[Math.floor(g.i/g.each)].name}, fråga ${g.i%g.each+1} av ${g.each}`:`Fortsätt på fråga ${g.i+1} av ${g.q.length}`};
 const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='end')$('#end').scrollTop=0};
 $$('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=k==='cat'?b.dataset.v:+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
 $('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=b.dataset.lv;save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i+set.lvs[i]).focus()});
@@ -79,19 +79,30 @@ const start=()=>{
   const max=Math.min(Math.floor(pool().length/n),nb?Math.floor(pool('b').length/nb):Infinity),each=set.len?Math.min(set.len,max):max;
   const used=new Set(),draw={};           // barnens frågor väljs först, så att ingen fråga kommer två gånger
   for(const v of['b','v']){const k=lv.filter(x=>x===v).length*each;draw[v]=k?choose(v,k,used):[];draw[v].forEach(x=>used.add(x.id))}
-  G={T:set.tempo,i:0,q:Array.from({length:each*n},(_,i)=>{const v=lv[i%n];return make(draw[v].pop(),v)}),log:[],
+  G={T:set.tempo,i:0,q:Array.from({length:each*n},(_,i)=>{const v=lv[Math.floor(i/each)];return make(draw[v].pop(),v)}),log:[],each,
     pl:lv.map((v,i)=>({name:(set.names[i]||'').trim()||(n>1?'Spelare '+(i+1):''),lv:v,score:0,ok:0,streak:0,best:0,ms:0}))};
   save('game',null);go()};
-const go=()=>{view('play');countdown()};
+const go=()=>{view('play');G.pl.length>1?standby():countdown()};
 const preload=i=>{const q=G.q[i];if(q&&BY[q.id].t!=='f')new Image().src=src(BY[q.id])};
 
 const countdown=()=>{
   phase='count';clearTimeout(timer);prep();preload(G.i+1);
   const box=$('#turn'),b=box.firstElementChild,s=box.lastElementChild;box.hidden=false;let k=3;
-  s.textContent=G.pl.length>1?who().name+' börjar':'Gör dig redo';
+  s.textContent=who().name||'Gör dig redo';
   const step=()=>{if(k===0){box.hidden=true;ask();return}b.style.animation='none';b.offsetWidth;b.style.animation='';b.textContent=k--;beep(440,0,.09,.09);timer=setTimeout(step,700)};step()};
-const who=()=>G.pl[G.i%G.pl.length];
-const hud=()=>{const p=who();$('#cnt').textContent=(p.name?p.name+' · ':'')+(G.i+1)+' / '+G.q.length;$('#bar').style.setProperty('--p',G.i/G.q.length);
+const turnOf=i=>G.each?Math.floor(i/G.each):i%G.pl.length;   // varje spelare kör hela sin omgång i följd
+const who=()=>G.pl[turnOf(G.i)];
+// mellan spelarna: visa vem som står på tur och vänta på Start
+const standby=()=>{
+  phase='ready';cur=null;clearTimeout(timer);$('#turn').hidden=true;
+  const p=who(),t=turnOf(G.i),k=G.i-t*G.each,box=$('#standby'),done=G.pl.slice(0,t),last=done[t-1];
+  $('#sbtop').textContent=k?'Din omgång är pausad':last?`${last.name} fick ${nf(last.score)} poäng. Nu är det nästa spelare!`:'Först ut';
+  $('#sbname').textContent=`Redo, ${p.name}?`;
+  $('#sbinfo').textContent=(k?`Fråga ${k+1} av ${G.each}`:`${G.each} frågor i följd`)+', '+(p.lv==='b'?'barn':'vuxen');
+  $('#sblist').innerHTML=done.length>1||(done.length&&k)?[...done].sort((a,b)=>b.score-a.score).map((q,i)=>`<li><span>${i+1}. ${esc(q.name)}</span><b>${nf(q.score)}</b></li>`).join(''):'';
+  box.hidden=false;const b=$('#sbgo');b.disabled=true;setTimeout(()=>{b.disabled=false;if(phase==='ready')b.focus({preventScroll:true})},500);
+  preload(G.i);preload(G.i+1)};
+const hud=()=>{const p=who();$('#cnt').textContent=(p.name?p.name+' · ':'')+(G.each?G.i%G.each+1:G.i+1)+' / '+(G.each||G.q.length);$('#bar').style.setProperty('--p',G.each?G.i%G.each/G.each:G.i/G.q.length);
   $('#score').textContent=nf(p.score);$('#streak').textContent=p.streak>1?p.streak+' i rad':''};
 
 let ready;
@@ -131,23 +142,22 @@ const answer=k=>{
   if(ok){pts=worth(l);p.streak++;p.best=Math.max(p.best,p.streak);if(p.streak>2)bonus=Math.min(500,(p.streak-2)*50);p.score+=pts+bonus;p.ok++;known.add(x.id);ding(p.streak)}
   else{p.streak=0;known.delete(x.id);thud();try{navigator.vibrate?.(120)}catch{}}
   p.ms+=ms;seen=[...seen.filter(i=>i!==x.id),x.id];save('seen',seen);save('known',[...known]);
-  G.log.push({id:x.id,ok,you:k<0?null:q.o[k],pts:pts+bonus,p:G.i%G.pl.length});
+  G.log.push({id:x.id,ok,you:k<0?null:q.o[k],pts:pts+bonus,p:turnOf(G.i)});
   $$('.opt').forEach((b,i)=>{b.disabled=true;if(q.o[i]===x.a)b.classList.add('ok');else if(i===k){b.classList.add('no');b.lastElementChild.outerHTML=CROSS}});
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').textContent=ok?'+'+nf(pts+bonus):k<0?'Tiden är ute':'Fel svar';
   $('#fact').textContent=x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
   $('#by').textContent=(bonus?`Varav ${bonus} för ${p.streak} rätt i rad. `:'')+(x.by?'Foto: '+x.by:'');
-  hud();$('#bar').style.setProperty('--p',(G.i+1)/G.q.length);
-  const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':'Nästa';
+  hud();$('#bar').style.setProperty('--p',G.each?(G.i%G.each+1)/G.each:(G.i+1)/G.q.length);
+  const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':G.each&&(G.i+1)%G.each===0?'Klar':'Nästa';
   if(last)save('game',null);else{save('game',{...G,i:G.i+1});preload(G.i+1);preload(G.i+2)}
   auto(ok?3200:4600)};
 const auto=d=>{const n=$('#next');clearTimeout(timer);n.style.setProperty('--d',d+'ms');n.classList.remove('auto');n.offsetWidth;n.classList.add('auto');timer=setTimeout(next,d)};
 const next=()=>{
   if(phase!=='done')return;clearTimeout(timer);$('#next').classList.remove('auto');G.i++;
   if(G.i>=G.q.length)return finish();
-  prep();
-  if(G.pl.length>1){phase='turn';const b=$('#turn');b.hidden=false;b.firstElementChild.textContent=who().name;b.lastElementChild.textContent='Din tur';timer=setTimeout(()=>{b.hidden=true;ask()},1500)}
-  else ask()};
+  if(G.pl.length>1&&G.each&&G.i%G.each===0)return standby();
+  prep();ask()};
 
 // ---------- resultat
 const finish=()=>{
@@ -163,7 +173,7 @@ const finish=()=>{
   }else{
     $('#rank').textContent=top[0].score===top[1].score?'Oavgjort i toppen!':top[0].name+' vinner!';
     $('#board').innerHTML=top.map(q=>`<div><span>${esc(q.name)}</span><span>${nf(q.score)}</span><i style="--w:${Math.max(1,q.score/(top[0].score||1)*100)}"></i></div>`).join('');
-    $('#facts').innerHTML=top.map(q=>`<span>${esc(q.name)} <b>${q.ok} rätt</b></span>`).join('')}
+    $('#facts').innerHTML=top.map(q=>`<span>${esc(q.name)} <b>${q.ok} rätt</b>, ${(q.ms/(G.each||n/G.pl.length)/1000).toFixed(1).replace('.',',')} s i snitt</span>`).join('')}
   $('.rev h2').textContent=solo?'Dina svar':'Alla svar';
   $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${x.t==='f'?'f':''} ${r.ok?'':'x'}"><img loading="lazy" alt="" src="${src(x)}"><figcaption>${esc(x.a)}<small>${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
   [523,659,784,1047].forEach((f,i)=>beep(f,i*.11,.35,.1))};
@@ -171,10 +181,11 @@ const finish=()=>{
 // ---------- paus, tangenter, skärm
 const pause=()=>{if(phase==='end'||$('#pause').open)return;hold();clearTimeout(timer);$('#next').classList.remove('auto');$('#pause').showModal()};
 $('#pause').addEventListener('close',()=>{if(document.body.dataset.view!=='play')return;
-  if(phase==='ask')release();else if(phase==='count')countdown();else if(phase==='turn'){$('#turn').hidden=true;ask()}else if(phase==='done')auto(2500)});
+  if(phase==='ask')release();else if(phase==='count')countdown();else if(phase==='done')auto(2500)});
 const leave=()=>{cancelAnimationFrame(raf);clearTimeout(timer);
   if(phase!=='done'&&G.log.length)save('game',{...G});
-  phase='';cur=null;view('home');$('#pause').close()};
+  phase='';cur=null;$('#standby').hidden=true;view('home');$('#pause').close()};
+$('#sbgo').onclick=()=>{if(phase!=='ready')return;$('#standby').hidden=true;countdown()};$('#sbquit').onclick=pause;
 $('#quit').onclick=pause;$('#cont').onclick=()=>$('#pause').close();$('#leave').onclick=leave;
 $('#start').onclick=start;$('#again').onclick=start;$('#home2').onclick=()=>{phase='';view('home')};
 $('#resume').onclick=()=>{const g=load('game',null);if(!g)return paintHome();G=g;go()};
