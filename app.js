@@ -16,13 +16,14 @@ const KIDS=new Set(('sweden norway denmark finland iceland germany france spain 
 ALL.forEach(x=>x.k&&KIDS.add(x.id));
 // Vuxennivån: allt utom barnfrågorna. Några bilder är lagom för båda, och Året 2026 är nyheter för alla
 const BOTH=new Set('neuschwanstein kinderdijk preikestolen uluru moai pena cappadocia hagia marina baobab hallgrims basil chichen sagrada kilimanjaro kalmar orebro visby uppsala kiruna f40 countach'.split(' '));
-const fits=(x,lv)=>lv==='b'?KIDS.has(x.id):!KIDS.has(x.id)||BOTH.has(x.id)||x.th[0]==='2026'||x.t==='a'&&!/_(finnair|ryanair|qantas|klm|jal)$/.test(x.id);
+const fits=(x,lv)=>lv==='b'?KIDS.has(x.id):!KIDS.has(x.id)||BOTH.has(x.id)||x.th[0]==='2026'||x.t==='a'&&!/^fb_(finnair|ryanair|qantas|klm|jal)$/.test(x.id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nf=n=>Math.round(n).toLocaleString('sv-SE');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('meridian.'+k))??d}catch{return d}};
 const save=(k,v)=>{try{v===null?localStorage.removeItem('meridian.'+k):localStorage.setItem('meridian.'+k,JSON.stringify(v))}catch{}};
 const flagged=x=>x.t==='f'||x.t==='c';
+const klar=x=>x.kl?'img/'+x.id+'_k.jpg':src(x);   // flygplanet med texten synlig, visas först efter svaret
 const src=x=>flagged(x)?'data:image/svg+xml,'+encodeURIComponent(FLAG_SVG[x.fl||x.id]):'img/'+x.id+'.jpg';
 const ASK={f:'Vilket lands flagga?',l:'I vilket land är vi?',s:'I vilken stad är vi?',n:'Vad heter platsen?',b:'Vilken bil är det?',d:'Vilket djur är det?',a:'Vilket flygbolag är det?'};
 const PA='Island Malta Cypern Kuba Jamaica Barbados Madagaskar Irland Fiji'.split(' ');
@@ -124,7 +125,8 @@ const choose=(lv,k,used)=>{
   const at=new Map(seen.map((id,i)=>[id,i])),p=pool(lv).filter(x=>!used.has(x.id)),out=new Set,ths=shuffle(active());
   const deal=piles=>{while(out.size<k&&piles.some(a=>a.length))for(const a of piles){if(out.size>=k)break;let x;while((x=a.shift())&&out.has(x));if(x)out.add(x)}};
   const of=(t,f)=>p.filter(x=>x.th.includes(t)&&f(x));
-  deal(ths.map(t=>shuffle(of(t,x=>!at.has(x.id)))));        // en sedd fråga kommer först när alla osedda är slut
+  const sist=a=>{const s=new Set(seen.slice(-40).map(i=>BY[i]).filter(y=>y?.t==='a').map(y=>y.a)),b=[],c=[];a.forEach(x=>{if(x.t==='a'&&s.has(x.a))c.push(x);else{if(x.t==='a')s.add(x.a);b.push(x)}});return[...b,...c]};   // samma flygbolag inte två gånger tätt inpå
+  deal(ths.map(t=>sist(shuffle(of(t,x=>!at.has(x.id))))));        // en sedd fråga kommer först när alla osedda är slut
   if(out.size<k)[...p].filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id)).slice(0,k-out.size).forEach(x=>out.add(x));
   return shuffle([...out])};
 const start=()=>{
@@ -169,7 +171,7 @@ const prep=()=>{                          // bygger frågan, klockan går först
   const box=st.getBoundingClientRect(),ar=x.s?x.s[0]/x.s[1]:1.38,br=(box.width/box.height)||1.5;
   const vis=Math.min(ar/br,br/ar);
   st.className=flagged(x)?'flag':vis<.62?'fit':'';
-  const im=new Image;im.alt=x.t==='f'?'En flagga':x.t==='c'?x.l+'s flagga':x.t==='b'?'Ett fotografi av en bil':x.t==='d'?'Ett fotografi av ett djur':x.t==='a'?'Stjärtfenan på ett flygplan':'Ett fotografi av en plats';im.className='pic'+((x.fl||x.id)==='nepal'?' sq':'');
+  const im=new Image;im.alt=x.t==='f'?'En flagga':x.t==='c'?x.l+'s flagga':x.t==='b'?'Ett fotografi av en bil':x.t==='d'?'Ett fotografi av ett djur':x.kl?'Ett flygplan där bolagets namn är suddat':x.t==='a'?'Stjärtfenan på ett flygplan':'Ett fotografi av en plats';im.className='pic'+((x.fl||x.id)==='nepal'?' sq':'');
   ready=new Promise((ok,no)=>{im.onload=ok;im.onerror=no});im.src=src(x);
   st.replaceChildren();if(x.s){const bg=new Image;bg.className='bg';bg.alt='';bg.src=im.src;st.append(bg)}
   im.style.opacity=0;st.append(im);cur.im=im;
@@ -199,6 +201,7 @@ const answer=k=>{
   p.ms+=ms;seen=[...seen.filter(i=>i!==x.id),x.id];save('seen',seen);save('known',[...known]);
   G.log.push({id:x.id,ok,you:k<0?null:q.o[k],pts:pts+bonus,p:turnOf(G.i)});
   $$('.opt').forEach((b,i)=>{b.disabled=true;if(q.o[i]===x.a)b.classList.add('ok');else if(i===k){b.classList.add('no');b.lastElementChild.outerHTML=CROSS}});
+  if(x.kl){const im=new Image;im.className='pic in';im.alt=x.a;im.onload=()=>{if(cur?.x===x)cur.im.after(im)};im.src=klar(x)}
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').innerHTML=ok?`+${nf(pts+bonus)}<span class="won">${COIN}+${mynt}</span>`:k<0?'Tiden är ute':'Fel svar';
   $('#fact').textContent=x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
@@ -234,7 +237,7 @@ const finish=()=>{
     return`<div class="gr">${badge(i)}<span class="pt"><b>${q.name?esc(q.name)+', ':''}${LV[i][0]}</b>${cbar(c)}<small>${tillNext(c)}</small></span><strong>${COIN}+${nf(q.c||0)}</strong></div>`}).join('');
   if(ups.length)timer=setTimeout(()=>levelUp(ups),1100);
   $('.rev h2').textContent=solo?'Dina svar':'Alla svar';
-  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q)}</p></div>`:`<img loading="lazy" alt="" src="${src(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
+  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q)}</p></div>`:`<img loading="lazy" alt="" src="${klar(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
   [523,659,784,1047].forEach((f,i)=>beep(f,i*.11,.35,.1))};
 
 // ---------- ny nivå
