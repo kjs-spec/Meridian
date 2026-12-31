@@ -70,41 +70,62 @@ const plan=()=>{                          // hur många frågor var som får pla
   const B=pool('b'),V=pool('v'),both=V.filter(x=>KIDS.has(x.id)).length,ok=k=>nb*k<=B.length&&(n-nb)*k<=V.length-(nb?Math.min(nb*k,both):0);
   let max=Math.floor((nb<n?V.length+(nb?B.length:0):B.length)/n);while(max>1&&!ok(max))max--;return{n,lv,max,each:set.len?Math.min(set.len,max):max}};
 const paintThemes=()=>{
-  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
+  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span></button>`).join('');
   $$('.tm').forEach(b=>b.setAttribute('aria-pressed',set.th.includes(b.dataset.t)));
-  $('#themes').classList.toggle('some',!!set.th.length);const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
-const hero=['santorini','moraine','machu','towerbridge','nyhavn','taj','chefchaouen','wadirum','paro','goldengate'];
-let hi=Math.random()*hero.length|0,hs=0;
-const nextHero=()=>{const [a,b]=$$('#hero img'),el=hs%2?b:a,ot=hs%2?a:b;hs++;const im=new Image;im.onload=()=>{el.src=im.src;el.className='on';ot.className=''};im.src='img/'+hero[hi++%hero.length]+'.jpg'};
-nextHero();setInterval(()=>{if(document.body.dataset.view==='home'&&!document.hidden)nextHero()},7000);
-
-const paintNames=()=>{const n=set.n;$('#lenlab').textContent=n>1?'Frågor var':'Frågor';
-  $('#names').innerHTML=Array.from({length:n},(_,i)=>`<div><input id="name${i}" data-i="${i}" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Namn på spelare ${i+1}" placeholder="${n>1?'Namn '+(i+1):'Skriv ditt namn'}" value="${esc(set.names[i]||'')}"><span class="seg" role="group" aria-label="Nivå för spelare ${i+1}">${[['b','Barn'],['v','Vuxen']].map(([v,t])=>`<button id="lv${i}${v}" data-i="${i}" data-lv="${v}" aria-pressed="${lvOf(i)===v}">${t}</button>`).join('')}</span></div>`).join('');
+  $('#themes').classList.toggle('some',!!set.th.length);$('#mix').setAttribute('aria-pressed',!set.th.length)};
+const klick=()=>beep(520,0,.06,.06);
+const nameAt=i=>(set.names[i]||'').trim()||(set.n>1?'Spelare '+(i+1):'');
+// varje spelare har en färg och sin första bokstav
+const AV=['#e6ff6b','#ff8fa3','#6fd3ff','#ffb648','#c9a2ff','#58e0a4'],GUBBE='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>';
+const av=i=>{const n=(set.names[i]||'').trim();return`<i class="av" style="--a:${AV[i%6]}">${n?esc([...n][0].toUpperCase()):set.n>1?i+1:GUBBE}</i>`};
+const paintNames=()=>{const n=set.n;$('#vem').textContent=n>1?'Vilka spelar?':'Vem spelar?';$('#names').className=n>1?'':'solo';
+  $('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="pl">${av(i)}<input id="name${i}" data-i="${i}" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="${i<n-1?'next':'done'}" aria-label="Namn på spelare ${i+1}" placeholder="${n>1?'Spelare '+(i+1):'Skriv ditt namn'}" value="${esc(set.names[i]||'')}">${n>1?`<button class="rm" data-rm="${i}" aria-label="Ta bort ${esc(nameAt(i))}">${CROSS}</button>`:''}<span class="seg" role="group" aria-label="Nivå för ${esc(nameAt(i)||'dig')}">${[['v','Vuxen'],['b','Barn']].map(([v,t])=>`<button id="lv${i}${v}" data-i="${i}" data-lv="${v}" aria-pressed="${lvOf(i)===v}">${t}</button>`).join('')}</span></div>`).join('');
+  $('#addp').hidden=n>5;paintOld();
   $('#lvnote').hidden=!Array.from({length:n},(_,i)=>lvOf(i)).includes('b')};
-const paintPurse=()=>{                    // knappen till rankningen på startsidan
+// de som spelat förut läggs till med ett tryck
+const paintOld=()=>{const on=new Set(Array.from({length:set.n},(_,i)=>pk(set.names[i]))),o=ranked().filter(q=>q.n&&!on.has(pk(q.n))).slice(0,8),full=set.n>5&&nameless()<0;
+  $('#oldw').hidden=!o.length||full;$('#oldp').innerHTML=o.map(q=>`<button data-n="${esc(q.n)}">${badge(lvl(q.c))}${esc(q.n)}</button>`).join('')};
+const nameless=()=>{for(let i=0;i<set.n;i++)if(!(set.names[i]||'').trim())return i;return-1};
+const paintPurse=()=>{                    // nivåkortet på startsidan
   const ns=[...Array(set.n)].map((_,i)=>nameAt(i)),n=ns.sort((a,b)=>coinsOf(b)-coinsOf(a))[0],c=coinsOf(n),i=lvl(c);
-  $('#purse').innerHTML=`${badge(i)}<span class="pt"><b>${set.n>1&&c?esc(n)+' leder, ':''}${LV[i][0]}</b>${cbar(c)}<small>${COIN}${nf(c)}<span>${tillNext(c)}</span></small></span><span class="go">Rankning<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>`};
+  $('#purse').innerHTML=`${badge(i)}<span class="pt"><small>${n?esc(n)+(set.n>1&&c?' leder':''):'Din nivå'}</small><b>${LV[i][0]}</b></span><span class="cnt">${COIN}${nf(c)}<span class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></span><span class="lo">${cbar(c)}<span>${tillNext(c)}</span></span>`;
+  $('#purse').setAttribute('aria-label',`Rankning. ${n?n+', ':''}${LV[i][0]}, ${nf(c)} guldmynt, ${tillNext(c)}`)};
 // den som spelat utan namn tar med sig sina mynt när namnet skrivs in
 const claim=()=>{const n=nameAt(0);if(set.n===1&&n&&purse['']&&!purse[pk(n)]){purse[pk(n)]={n,c:purse[''].c};delete purse[''];save('coins',purse)}};
-const nameAt=i=>(set.names[i]||'').trim()||(set.n>1?'Spelare '+(i+1):'');
+const valda=()=>{const k=set.th.length;return k===0?'Alla teman':k===1?TH[set.th[0]].n:k===2?set.th.map(t=>TH[t].n).join(' och '):k+' teman'};
 const paintHome=()=>{
   claim();paintPurse();
-  $$('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(set[s.dataset.k])===b.dataset.v)));
-  paintNames();paintThemes();
-  $('[data-k=len] [data-v="0"]').textContent=set.n>1?'Max':'Alla';
-  const pl=plan(),k=set.th.length;
-  $('#gosub').textContent=(k===0?'Alla teman':k===1?TH[set.th[0]].n:k===2?set.th.map(t=>TH[t].n).join(' + '):k+' teman')+', '+pl.each+' frågor'+(pl.n>1?' var':'')+', '+({20:'lugnt',12:'normalt',6:'blixt'}[set.tempo]||'')+' tempo';
-  $('#stat').textContent=known.size?`${known.size} av ${nf(ALL.length)} klarade`:`${nf(ALL.length)} frågor totalt`;
-  const g=load('game',null),r=$('#resume');r.hidden=!g;if(g)r.textContent=g.each&&g.pl.length>1?`Fortsätt med ${g.pl[Math.floor(g.i/g.each)].name}, fråga ${g.i%g.each+1} av ${g.each}`:`Fortsätt på fråga ${g.i+1} av ${g.q.length}`};
-const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='rank')paintRank();if(v==='end')$('#end').scrollTop=0};
-$$('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
+  const g=load('game',null),r=$('#resume'),q=$('#snabb');r.hidden=!g;q.hidden=!!g||!known.size&&!seen.length;
+  if(g)r.innerHTML='Fortsätt spelet<small>'+(g.each&&g.pl.length>1?`${esc(g.pl[Math.floor(g.i/g.each)].name)}, fråga ${g.i%g.each+1} av ${g.each}`:`Fråga ${g.i+1} av ${g.q.length}`)+'</small>';
+  if(!q.hidden){const p=plan();q.innerHTML=`Snabbstart<small>${p.n>1?p.n+' spelare, ':''}${valda()}, ${p.each} frågor${p.n>1?' var':''}</small>`}};
+
+// ---------- stegen före spelet: spelare, teman, längd och tempo
+let step=1;
+const paintStep=()=>{
+  $$('.dots i').forEach((d,i)=>d.classList.toggle('on',i<step));$('.dots').setAttribute('aria-label',`Steg ${step} av 3`);
+  [1,2,3].forEach(i=>$('#s'+i).hidden=i!==step);
+  if(step===1)paintNames();if(step===2)paintThemes();
+  if(step===3){const p=plan(),n=set.n,ns=Array.from({length:n},(_,i)=>nameAt(i)).filter(Boolean);
+    $$('#s3 [data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(set[s.dataset.k])===b.dataset.v)));
+    $('#s3 [data-v="0"]').textContent=n>1?'Max':'Alla';$('#lenlab').textContent=n>1?'Frågor per spelare':'Antal frågor';
+    $('#recap').innerHTML=`<span class="avs">${Array.from({length:n},(_,i)=>av(i)).join('')}</span><span>${ns.length?`<b>${esc(ns.length>1?ns.slice(0,-1).join(', ')+' och '+ns.at(-1):ns[0])}</b><br>`:''}${valda()}, ${nf(p.each)} frågor${n>1?' var':''}</span>`}
+  $('#start').textContent=step===3?'Starta spelet':step===2&&set.th.length?`Nästa, ${set.th.length} ${set.th.length===1?'tema':'teman'}`:'Nästa'};
+const goStep=(n,back)=>{step=n;$('#ny').classList.toggle('back',!!back);if(document.body.dataset.view!=='ny')view('ny');else paintStep();$('.st').scrollTop=0};
+const stepBack=()=>{klick();step>1?goStep(step-1,true):view('home')};
+const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='ny')paintStep();if(v==='rank')paintRank();if(v==='end')$('#end').scrollTop=0};
+$('#spela').onclick=()=>{klick();goStep(1)};$('#nback').onclick=stepBack;
+$$('#s3 [data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set[s.dataset.k]=+b.dataset.v;save('set',set);klick();paintStep()}));
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
-  set.th=set.th.includes(t)?set.th.filter(x=>x!==t):[...set.th,t];if(set.th.length===THEMES.length)set.th=[];save('set',set);beep(520,0,.06,.06);paintHome();$('#t_'+t).focus({preventScroll:true})});
-$('#mix').onclick=()=>{set.th=[];save('set',set);beep(520,0,.06,.06);paintHome()};
-$('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=b.dataset.lv;save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i+set.lvs[i]).focus()});
-$('#names').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
-$('#names').addEventListener('change',()=>{claim();paintPurse()});
-$('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.value;save('set',set);paintPurse()});
+  set.th=set.th.includes(t)?set.th.filter(x=>x!==t):[...set.th,t];if(set.th.length===THEMES.length)set.th=[];save('set',set);klick();paintStep()});
+$('#mix').onclick=()=>{set.th=[];save('set',set);klick();paintStep()};
+const addPlayer=n=>{if(set.n>5)return;set.names.length=set.n;set.lvs.length=set.n;set.names.push(n||'');set.lvs.push('v');set.n++};
+$('#addp').onclick=()=>{addPlayer();save('set',set);klick();paintNames();$('#name'+(set.n-1)).focus()};
+$('#oldp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=nameless();if(i<0)addPlayer(b.dataset.n);else set.names[i]=b.dataset.n;save('set',set);klick();paintNames()};
+$('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;klick();
+  if(b.dataset.rm){const i=+b.dataset.rm;for(let k=0;k<set.n;k++){set.names[k]??='';set.lvs[k]??='v'}set.names.splice(i,1);set.lvs.splice(i,1);set.n--;save('set',set);return paintNames()}
+  const i=+b.dataset.i;set.lvs[i]=b.dataset.lv;save('set',set);paintNames();$('#lv'+i+set.lvs[i]).focus()});
+$('#names').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){const nx=$('#name'+(+e.target.dataset.i+1));nx?nx.focus():e.target.blur()}});
+$('#names').addEventListener('input',e=>{const i=+e.target.dataset.i;set.names[i]=e.target.value;save('set',set);e.target.previousElementSibling.outerHTML=av(i);paintOld()});
 
 // ---------- frågor
 const make=(x,lv='v')=>{
@@ -269,15 +290,17 @@ let back='home',pick=null;
 const paintRank=()=>{
   const all=ranked();if(pick===null||!purse[pick])pick=pk(nameAt(0));if(!purse[pick]&&all[0]&&back==='home'&&!nameAt(0))pick=pk(all[0].n);
   const me=purse[pick]||{n:nameAt(0),c:0},i=lvl(me.c);
-  $('#me').innerHTML=`${badge(i)}<div><p>${me.n?esc(me.n):'Din nivå'}</p><h2>${LV[i][0]}</h2>${cbar(me.c)}<p class="sm">${COIN}<b>${nf(me.c)}</b> guldmynt<br>${tillNext(me.c)}</p></div>`;
-  $('#plist').innerHTML=all.map((q,k)=>`<li><button data-k="${esc(pk(q.n))}" aria-pressed="${pk(q.n)===pick}"><em>${k+1}</em>${badge(lvl(q.c))}<span><b>${esc(q.n||'Utan namn')}</b><small>${LV[lvl(q.c)][0]}</small></span><strong>${COIN}${nf(q.c)}</strong></button></li>`).join('')||'<li class="none">Spela en omgång så börjar du samla. Du får 1 guldmynt för varje 100 poäng.</li>';
+  $('#me').innerHTML=`${badge(i)}<div><p>${me.n?esc(me.n):'Din nivå'}</p><h2>${LV[i][0]}</h2>${cbar(me.c)}<p class="sm">${COIN}<b>${nf(me.c)}</b> guldmynt<br>${tillNext(me.c)}</p></div><p class="kl"><b>${nf(known.size)}</b> av ${nf(ALL.length)} frågor klarade på den här enheten</p>`;
+  const pod=all.length>1?all.slice(0,3):[];$('#podium').hidden=!pod.length;   // prispall för de tre bästa
+  $('#podium').innerHTML=pod.map((q,k)=>`<button class="p${k+1}" data-k="${esc(pk(q.n))}" aria-pressed="${pk(q.n)===pick}">${badge(lvl(q.c))}<b>${esc(q.n||'Utan namn')}</b><span>${COIN}${nf(q.c)}</span><u>${k+1}</u></button>`).join('');
+  $('#plist').innerHTML=all.map((q,k)=>k<pod.length?'':`<li><button data-k="${esc(pk(q.n))}" aria-pressed="${pk(q.n)===pick}"><em>${k+1}</em>${badge(lvl(q.c))}<span><b>${esc(q.n||'Utan namn')}</b><small>${LV[lvl(q.c)][0]}</small></span><strong>${COIN}${nf(q.c)}</strong></button></li>`).join('')||(pod.length?'':'<li class="none">Spela en omgång så börjar du samla. Du får 1 guldmynt för varje 100 poäng.</li>');
   $('#ladder').innerHTML=LV.map(([n,c],k)=>{const here=all.filter(q=>lvl(q.c)===k);return`<li class="${k===i?'now':k<i?'done':'lock'}">${badge(k)}<span><b>${n}</b><small>${c?'från '+nf(c)+' mynt':'här börjar alla'}</small></span><span class="who">${here.slice(0,4).map(q=>`<u>${esc(q.n||'Du')}</u>`).join('')}${here.length>4?`<u>+${here.length-4}</u>`:''}</span></li>`}).reverse().join('');
   $('#reset').hidden=!all.length};
 const openRank=f=>{back=f;pick=f==='end'?pk(G.pl[0].name):null;view('rank');$('#rankv').scrollTop=0};
 $('#purse').onclick=()=>openRank('home');$('#torank').onclick=()=>openRank('end');
 const closeRank=()=>{document.body.dataset.view=back;if(back==='home')paintHome()};
 $('#rankx').onclick=closeRank;
-$('#plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;pick=k;beep(520,0,.06,.06);paintRank();$('#plist [aria-pressed=true]')?.focus({preventScroll:true})};
+$('#plist').onclick=$('#podium').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;pick=k;beep(520,0,.06,.06);paintRank();$('.rg [aria-pressed=true]')?.focus({preventScroll:true})};
 $('#reset').onclick=()=>{const q=purse[pick],many=Object.keys(purse).length>1;$('#r1').hidden=!(many&&q);$('#r1').textContent='Nollställ '+(q?.n||'spelaren utan namn');$('#rall').textContent=many?'Nollställ alla spelare':'Nollställ';$('#resetd').showModal()};
 $('#r1').onclick=()=>{delete purse[pick];pick=null;save('coins',purse);$('#resetd').close();paintRank()};
 $('#rall').onclick=()=>{purse={};pick=null;save('coins',null);$('#resetd').close();paintRank()};
@@ -293,12 +316,12 @@ const leave=()=>{cancelAnimationFrame(raf);clearTimeout(timer);
   phase='';cur=null;stopClub();$('#standby').hidden=true;view('home');$('#pause').close()};
 $('#sbgo').onclick=()=>{if(phase!=='ready')return;$('#standby').hidden=true;countdown()};$('#sbquit').onclick=pause;
 $('#quit').onclick=pause;$('#cont').onclick=()=>$('#pause').close();$('#leave').onclick=leave;
-$('#start').onclick=start;$('#again').onclick=()=>{clearTimeout(timer);start()};$('#home2').onclick=()=>{clearTimeout(timer);phase='';view('home')};
+$('#start').onclick=()=>{if(step===3)return start();klick();goStep(step+1)};$('#snabb').onclick=start;$('#again').onclick=()=>{clearTimeout(timer);start()};$('#home2').onclick=()=>{clearTimeout(timer);phase='';view('home')};
 $('#resume').onclick=()=>{const g=load('game',null);if(!g?.q?.every(q=>BY[q.id])){save('game',null);return paintHome()}G=g;go()};
 $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.id[1])};
 $('#next').onclick=next;$('.snd').onclick=$('.snd2').onclick=toggleSound;
 $('#stage').onclick=()=>phase==='done'&&next();
-addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.view==='rank'&&!$('#resetd').open)return closeRank();if(document.body.dataset.view!=='play'||$('#pause').open||e.repeat)return;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.view==='ny')return stepBack();if(e.key==='Escape'&&document.body.dataset.view==='rank'&&!$('#resetd').open)return closeRank();if(document.body.dataset.view!=='play'||$('#pause').open||e.repeat)return;
   if('123'.includes(e.key)&&phase==='ask'){answer(e.key-1)}
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&phase==='done'){e.preventDefault();next()}
   else if(e.key==='Escape'){e.preventDefault();pause()}});
