@@ -234,7 +234,7 @@ window.claude?.hot?.snapshot?.(()=>({}));  // spelet sparas själv efter varje s
 paintSound();view('home');
 
 // ---------- startbild: loggan tonas fram och glider till sin plats på startsidan
-const sp=$('#splash'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
+const sp=$('#splash'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let going=false;
 const enter=()=>{
   if(going)return;going=true;
@@ -250,6 +250,6 @@ const enter=()=>{
   Promise.all(moves.map(m=>m.finished)).catch(()=>{}).then(()=>{$('.brand h1').style.opacity='';sp.remove()})};
 sp.onclick=enter;addEventListener('keydown',enter,{once:true});
 const fonts=Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,1500))]);
-fonts.then(()=>setTimeout(enter,Math.max(0,(calm?900:2700)-(performance.now()-t0))));
-setTimeout(enter,5000);
+Promise.all([fonts,splashOn]).then(()=>setTimeout(enter,calm?900:3300));
+setTimeout(enter,7000);
 }
