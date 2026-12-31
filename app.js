@@ -2,11 +2,11 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // Teman: varje fråga har ett eller flera teman i th
 PHOTOS.forEach(x=>x.th=x.t==='s'?['platser','varldsstader']:['platser']);
-PHOTOS2.forEach(x=>x.th=[x.th]);
+PHOTOS2.forEach(x=>x.th=[x.th]);EURO.forEach(x=>x.th=[x.th]);
 FLAGS.forEach(x=>x.th=['flaggor']);
 const CAPS=FLAGS.filter(x=>x.a!==x.c&&!/ City$/.test(x.c)).map(x=>({id:'c_'+x.id,t:'c',a:x.c,l:x.a,r:x.r,fl:x.id,th:['huvudstader']}));
 const TXT=THEMES.flatMap(h=>(TEXT[h.id]||'').trim().split('\n').filter(Boolean).map((l,i)=>{const [q,a,b,c,p]=l.replace(/^\*/,'').split('|');return{id:h.id+'_'+i,t:'q',q,a,w:[b,c],p,k:l[0]==='*'?1:0,th:[h.id]}}));
-const PICS=[...PHOTOS,...PHOTOS2], ALL=[...PICS,...FLAGS,...CAPS,...TXT], BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const PICS=[...PHOTOS,...PHOTOS2], ALL=[...PICS,...FLAGS,...CAPS,...TXT,...EURO], BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
 const TH=Object.fromEntries(THEMES.map(h=>[h.id,h])), themeOf=x=>TH[x.th[0]];
 const icon=(h,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${h.i}"/></svg>`;
 // Barnnivån: de mest kända flaggorna, platserna och huvudstäderna, plus frågor märkta med k
@@ -16,7 +16,7 @@ const KIDS=new Set(('sweden norway denmark finland iceland germany france spain 
 ALL.forEach(x=>x.k&&KIDS.add(x.id));
 // Vuxennivån: allt utom barnfrågorna. Några bilder är lagom för båda, och Året 2026 är nyheter för alla
 const BOTH=new Set('neuschwanstein kinderdijk preikestolen uluru moai pena cappadocia hagia marina baobab hallgrims basil chichen sagrada kilimanjaro kalmar orebro visby uppsala kiruna f40 countach'.split(' '));
-const fits=(x,lv)=>lv==='b'?KIDS.has(x.id):!KIDS.has(x.id)||BOTH.has(x.id)||x.th[0]==='2026'||x.t==='a'&&!/^fb_(finnair|ryanair|qantas|klm|jal)$/.test(x.id);
+const fits=(x,lv)=>lv==='b'?KIDS.has(x.id):!KIDS.has(x.id)||BOTH.has(x.id)||x.th[0]==='2026'||x.t==='e'||x.t==='a'&&!/^fb_(finnair|ryanair|qantas|klm|jal)$/.test(x.id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nf=n=>Math.round(n).toLocaleString('sv-SE');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -60,7 +60,7 @@ const ding=k=>{beep(660*(1+Math.min(k,8)*.06),0,.18);beep(990*(1+Math.min(k,8)*.
 const thud=()=>{beep(196,0,.22,.14,'triangle');beep(147,.12,.34,.14,'triangle')};
 const paintSound=()=>{const on=set.sound;$('.snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="'+(on?'M15.5 9a4.2 4.2 0 010 6M18.3 6.5a8 8 0 010 11':'M16 9.5l5 5M21 9.5l-5 5')+'"/></svg>';
   $('.snd').setAttribute('aria-pressed',on);$('.snd2').textContent='Ljud: '+(on?'på':'av')};
-const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();if(set.sound)ding(0)};
+const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();if(!set.sound)Beat.stop();if(set.sound)ding(0)};
 
 // ---------- start
 const active=()=>set.th.length?set.th:THEMES.map(h=>h.id);
@@ -70,7 +70,7 @@ const plan=()=>{                          // hur många frågor var som får pla
   const B=pool('b'),V=pool('v'),both=V.filter(x=>KIDS.has(x.id)).length,ok=k=>nb*k<=B.length&&(n-nb)*k<=V.length-(nb?Math.min(nb*k,both):0);
   let max=Math.floor((nb<n?V.length+(nb?B.length:0):B.length)/n);while(max>1&&!ok(max))max--;return{n,lv,max,each:set.len?Math.min(set.len,max):max}};
 const paintThemes=()=>{
-  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':h.id==='flygbolag'?' wide':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
+  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':h.id==='flygbolag'||h.id==='eurodance'?' wide':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
   $$('.tm').forEach(b=>b.setAttribute('aria-pressed',set.th.includes(b.dataset.t)));
   $('#themes').classList.toggle('some',!!set.th.length);const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
 const hero=['santorini','moraine','machu','towerbridge','nyhavn','taj','chefchaouen','wadirum','paro','goldengate'];
@@ -109,7 +109,8 @@ $('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.
 // ---------- frågor
 const make=(x,lv='v')=>{
   let w;
-  if(x.t==='q'||PHOTOS2.includes(x))w=shuffle(x.w).slice(0,2);
+  if(x.t==='e')w=euroWrong(x);
+  else if(x.t==='q'||PHOTOS2.includes(x))w=shuffle(x.w).slice(0,2);
   else if(x.t==='c'){const o=shuffle(CAPS.filter(y=>y!==x&&(lv==='v'||KIDS.has(y.id)))),near=lv==='v'?o.filter(y=>y.r===x.r):[];w=[...near.slice(0,2),...o].slice(0,2).map(y=>y.a)}
   else if(lv==='b'){                      // barn: svar som skiljer sig tydligt
     const kid=a=>a.filter(y=>KIDS.has(y.id)&&y.a!==x.a);
@@ -125,7 +126,8 @@ const choose=(lv,k,used)=>{
   const at=new Map(seen.map((id,i)=>[id,i])),p=pool(lv).filter(x=>!used.has(x.id)),out=new Set,ths=shuffle(active());
   const deal=piles=>{while(out.size<k&&piles.some(a=>a.length))for(const a of piles){if(out.size>=k)break;let x;while((x=a.shift())&&out.has(x));if(x)out.add(x)}};
   const of=(t,f)=>p.filter(x=>x.th.includes(t)&&f(x));
-  const sist=a=>{const s=new Set(seen.slice(-40).map(i=>BY[i]).filter(y=>y?.t==='a').map(y=>y.a)),b=[],c=[];a.forEach(x=>{if(x.t==='a'&&s.has(x.a))c.push(x);else{if(x.t==='a')s.add(x.a);b.push(x)}});return[...b,...c]};   // samma flygbolag inte två gånger tätt inpå
+  const nyck=x=>x.t==='a'?x.a:x.t==='e'?'e'+x.s2.i:0;     // samma flygbolag eller låt inte två gånger tätt inpå
+  const sist=a=>{const s=new Set(seen.slice(-40).map(i=>BY[i]&&nyck(BY[i])).filter(Boolean)),b=[],c=[];a.forEach(x=>{const k=nyck(x);if(k&&s.has(k))c.push(x);else{s.add(k);b.push(x)}});return[...b,...c]};
   deal(ths.map(t=>sist(shuffle(of(t,x=>!at.has(x.id))))));        // en sedd fråga kommer först när alla osedda är slut
   if(out.size<k)[...p].filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id)).slice(0,k-out.size).forEach(x=>out.add(x));
   return shuffle([...out])};
@@ -141,7 +143,7 @@ const go=()=>{view('play');G.pl.length>1?standby():countdown()};
 const preload=i=>{const q=G.q[i];if(q&&BY[q.id].s)new Image().src=src(BY[q.id])};
 
 const countdown=()=>{
-  phase='count';clearTimeout(timer);prep();preload(G.i+1);
+  phase='count';clearTimeout(timer);prep();stopClub();preload(G.i+1);
   const box=$('#turn'),b=box.firstElementChild,s=box.lastElementChild;box.hidden=false;let k=3;
   s.textContent=who().name||'Gör dig redo';
   const step=()=>{if(k===0){box.hidden=true;ask();return}b.style.animation='none';b.offsetWidth;b.style.animation='';b.textContent=k--;beep(440,0,.09,.09);timer=setTimeout(step,700)};step()};
@@ -149,7 +151,7 @@ const turnOf=i=>G.each?Math.floor(i/G.each):i%G.pl.length;   // varje spelare k�
 const who=()=>G.pl[turnOf(G.i)];
 // mellan spelarna: visa vem som står på tur och vänta på Start
 const standby=()=>{
-  phase='ready';cur=null;clearTimeout(timer);$('#turn').hidden=true;
+  phase='ready';cur=null;stopClub();clearTimeout(timer);$('#turn').hidden=true;
   const p=who(),t=turnOf(G.i),k=G.i-t*G.each,box=$('#standby'),done=G.pl.slice(0,t),last=done[t-1];
   $('#sbtop').textContent=k?'Din omgång är pausad':last?`${last.name} fick ${nf(last.score)} poäng. Nu är det nästa spelare!`:'Först ut';
   $('#sbname').textContent=`Redo, ${p.name}?`;
@@ -164,10 +166,12 @@ let ready;
 const prep=()=>{                          // bygger frågan, klockan går först när bilden syns
   const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x,T:G.T*(q.k||1)+(x.t==='q'?x.q.length/22:0)};   // lästid för textfrågor
   hud();
-  $('#info').hidden=true;$('#q').textContent=asks(x);$('#ask').classList.toggle('txt',x.t==='q');$('#worth').textContent=nf(1000)+' p';
+  $('#info').hidden=true;$('#q').textContent=asks(x);$('#ask').classList.toggle('txt',x.t==='q');stopClub();$('#worth').textContent=nf(1000)+' p';
   $('#time').className='';$('#time i').style.transform='';
   $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt" id="o${i}" disabled style="opacity:1"><kbd>${i+1}</kbd><span>${esc(o)}</span>${TICK}</button>`).join('');
   if(x.t==='q'){const h=themeOf(x);st.className='text';st.style.setProperty('--c',h.c);st.innerHTML=icon(h,'pic')+`<p class="qt">${esc(x.q)}</p>`;ready=Promise.resolve();cur.im=st.lastChild;return}
+  if(x.t==='e'){st.className='euro';st.innerHTML=`<canvas></canvas><p class="et"><b>${esc(x.big)}</b>${x.sub?`<span>${esc(x.sub)}</span>`:''}</p>`;ready=Promise.resolve();cur.im=st.lastChild;
+    const L=x.big.length,w=Math.max(...x.big.split(/[\s-]/).map(v=>v.length));cur.im.style.setProperty('--n',Math.max(w,Math.min(L,Math.sqrt(L)*3.1)));startClub(x);return}
   const box=st.getBoundingClientRect(),ar=x.s?x.s[0]/x.s[1]:1.38,br=(box.width/box.height)||1.5;
   const vis=Math.min(ar/br,br/ar);
   st.className=flagged(x)?'flag':vis<.62?'fit':'';
@@ -176,8 +180,13 @@ const prep=()=>{                          // bygger frågan, klockan går först
   st.replaceChildren();if(x.s){const bg=new Image;bg.className='bg';bg.alt='';bg.src=im.src;st.append(bg)}
   im.style.opacity=0;st.append(im);cur.im=im;
 };
+// eurodance: scenen rör sig i takt med kompet
+let clubRaf=0,clubOn=false;
+const stopClub=()=>{clubOn=false;cancelAnimationFrame(clubRaf);Beat.stop()};
+const startClub=x=>{stopClub();clubOn=true;const cv=$('#stage canvas'),n=x.s2.i+(x.id[2]==='y'?50:0),d=club(cv,n),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;Beat.start(n,set.sound);
+  if(calm){d(.4);return}const f=()=>{if(!cv.isConnected)return;d(Beat.now);clubRaf=requestAnimationFrame(f)};f()};
 const ask=()=>{
-  const c=cur;phase='load';
+  const c=cur;phase='load';if(c.x.t==='e'&&!clubOn)startClub(c.x);
   ready.then(()=>{if(cur!==c)return;c.im.style.opacity='';c.im.classList.add('in');
     $$('.opt').forEach(b=>{b.disabled=false;b.style.opacity=''});
     phase='ask';c.t0=performance.now();c.last=99;if($('#pause').open||document.hidden)hold();raf=requestAnimationFrame(tick)},
@@ -204,8 +213,9 @@ const answer=k=>{
   if(x.kl){const im=new Image;im.className='pic in';im.alt=x.a;im.onload=()=>{if(cur?.x===x)cur.im.after(im)};im.src=klar(x)}
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').innerHTML=ok?`+${nf(pts+bonus)}<span class="won">${COIN}+${mynt}</span>`:k<0?'Tiden är ute':'Fel svar';
-  $('#fact').textContent=x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
+  $('#fact').textContent=x.t==='e'?x.p:x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
   $('#by').textContent=(bonus?`Varav ${bonus} för ${p.streak} rätt i rad. `:'')+(x.by?'Foto: '+x.by:'');
+  if(x.t==='e'){const a=document.createElement('a');a.className='yt';a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.s2.g+' '+x.s2.t);a.textContent='Hör låten på YouTube';a.onclick=()=>{clearTimeout(timer);$('#next').classList.remove('auto');stopClub()};$('#by').append(a)}
   hud();$('#bar').style.setProperty('--p',G.each?(G.i%G.each+1)/G.each:(G.i+1)/G.q.length);
   const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':G.each&&(G.i+1)%G.each===0?'Klar':'Nästa';
   if(last)save('game',null);else{save('game',{...G,i:G.i+1});preload(G.i+1);preload(G.i+2)}
@@ -219,7 +229,7 @@ const next=()=>{
 
 // ---------- resultat
 const finish=()=>{
-  phase='end';view('end');const solo=G.pl.length===1,p=G.pl[0],n=G.log.length;
+  stopClub();  phase='end';view('end');const solo=G.pl.length===1,p=G.pl[0],n=G.log.length;
   const top=[...G.pl].sort((a,b)=>b.score-a.score),share=p.ok/n;
   $('#total').hidden=!solo;$('#board').hidden=solo;
   if(solo){
@@ -237,7 +247,7 @@ const finish=()=>{
     return`<div class="gr">${badge(i)}<span class="pt"><b>${q.name?esc(q.name)+', ':''}${LV[i][0]}</b>${cbar(c)}<small>${tillNext(c)}</small></span><strong>${COIN}+${nf(q.c||0)}</strong></div>`}).join('');
   if(ups.length)timer=setTimeout(()=>levelUp(ups),1100);
   $('.rev h2').textContent=solo?'Dina svar':'Alla svar';
-  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q)}</p></div>`:`<img loading="lazy" alt="" src="${klar(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
+  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'||x.t==='e'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q||x.big+(x.sub?', '+x.sub:''))}</p></div>`:`<img loading="lazy" alt="" src="${klar(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
   [523,659,784,1047].forEach((f,i)=>beep(f,i*.11,.35,.1))};
 
 // ---------- ny nivå
@@ -270,12 +280,13 @@ $('#rall').onclick=()=>{purse={};pick=null;save('coins',null);$('#resetd').close
 $('#rno').onclick=()=>$('#resetd').close();
 
 // ---------- paus, tangenter, skärm
-const pause=()=>{if(phase==='end'||$('#pause').open)return;hold();clearTimeout(timer);$('#next').classList.remove('auto');$('#pause').showModal()};
+const pause=()=>{if(phase==='end'||$('#pause').open)return;hold();Beat.stop();clearTimeout(timer);$('#next').classList.remove('auto');$('#pause').showModal()};
 $('#pause').addEventListener('close',()=>{if(document.body.dataset.view!=='play')return;
+  if(cur?.x.t==='e'&&phase!=='count')startClub(cur.x);
   if(phase==='ask')release();else if(phase==='count')countdown();else if(phase==='done')auto(2500)});
 const leave=()=>{cancelAnimationFrame(raf);clearTimeout(timer);
   if(phase!=='done'&&G.log.length)save('game',{...G});
-  phase='';cur=null;$('#standby').hidden=true;view('home');$('#pause').close()};
+  phase='';cur=null;stopClub();$('#standby').hidden=true;view('home');$('#pause').close()};
 $('#sbgo').onclick=()=>{if(phase!=='ready')return;$('#standby').hidden=true;countdown()};$('#sbquit').onclick=pause;
 $('#quit').onclick=pause;$('#cont').onclick=()=>$('#pause').close();$('#leave').onclick=leave;
 $('#start').onclick=start;$('#again').onclick=()=>{clearTimeout(timer);start()};$('#home2').onclick=()=>{clearTimeout(timer);phase='';view('home')};
@@ -287,7 +298,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.view==
   if('123'.includes(e.key)&&phase==='ask'){answer(e.key-1)}
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&phase==='done'){e.preventDefault();next()}
   else if(e.key==='Escape'){e.preventDefault();pause()}});
-document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!=='play')return;if(document.hidden)hold();else if(!$('#pause').open)release()});
+document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!=='play')return;if(document.hidden){hold();Beat.stop()}else if(!$('#pause').open){if(cur?.x.t==='e'&&phase==='ask')startClub(cur.x);release()}});
 const fs=$('.full'),el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
 if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))fs.hidden=true;
 fs.onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;try{const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):req.call(el);r?.catch?.(()=>{})}catch{}};

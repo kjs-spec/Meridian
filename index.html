@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blixtkoll</title>
-<meta name="claude:search" content="Blixtkoll är ett frågespel på svenska med 17 teman som går att blanda fritt: Året 2026, flaggor, platser, huvudstäder, städer i Sverige och världen, kända personer, händelser genom åren, bilmodeller, djur, film och tv, musik, sport, mat, rymd, svensk historia och flygbolag. Samla guldmynt och klättra i nivåer. Tre svar mot klockan, barn- och vuxennivå, en till sex spelare. För mobil, dator och storskärm. Frågesport, quiz, musikquiz, nyårsquiz.">
+<meta name="claude:search" content="Blixtkoll är ett frågespel på svenska med 18 teman som går att blanda fritt: Året 2026, flaggor, platser, huvudstäder, städer i Sverige och världen, kända personer, händelser genom åren, bilmodeller, djur, film och tv, musik, sport, mat, rymd, svensk historia, flygbolag och 90-talets eurodance. Samla guldmynt och klättra i nivåer. Tre svar mot klockan, barn- och vuxennivå, en till sex spelare. För mobil, dator och storskärm. Frågesport, quiz, musikquiz, nyårsquiz.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05262b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,9 +21,9 @@
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="start/828.png">
 <link rel="apple-touch-icon" href="icon-180.png?v=9">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="Frågespel med 17 teman att blanda fritt, mot klockan. Nu med Året 2026.">
+<meta name="description" content="Frågespel med 18 teman att blanda fritt, mot klockan. Nu med Året 2026.">
 <meta property="og:title" content="Blixtkoll">
-<meta property="og:description" content="Frågespel med 17 teman att blanda fritt, mot klockan. Nu med Året 2026.">
+<meta property="og:description" content="Frågespel med 18 teman att blanda fritt, mot klockan. Nu med Året 2026.">
 <meta property="og:image" content="https://kjs-spec.github.io/Meridian/dela.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
@@ -113,7 +113,7 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  .brand h1{font-size:clamp(60px,8vw,190px)}
  #setup{align-content:safe center;gap:clamp(10px,1.7vh,26px);background:var(--bg);padding:clamp(20px,3vh,60px) clamp(28px,2.4vw,56px);font-size:clamp(17px,1.05vw,24px)}
  .row{grid-template-columns:1fr;gap:8px}.two{grid-template-columns:1fr 1fr;gap:16px}
- #themes .big{grid-column:span 4}#themes .wide{grid-column:auto}
+ #themes .big{grid-column:span 3}#themes .wide{grid-column:auto}
  #themes{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,.75vw,18px)}
  .tm{min-height:clamp(96px,11vh,190px);font-size:clamp(15px,1vw,23px);padding:clamp(9px,.7vw,16px)}
  .tm.big{min-height:clamp(96px,11.5vh,200px);font-size:clamp(26px,2vw,46px);padding:clamp(14px,1vw,24px)}.tm.big small,#start small{font-size:clamp(15px,.95vw,21px)}
@@ -215,6 +215,13 @@ const splashOn=Promise.race([Promise.all(LK.map(k=>new Promise(r=>{const i=new I
 .qt{position:relative;font-weight:700;letter-spacing:-.03em;line-height:1.04;text-wrap:balance;max-width:22ch;font-size:clamp(28px,min(9.4cqw,13cqh),124px)}
 .qt.in{animation:up .35s ease-out}
 .txt .qrow h2{color:var(--mut);font-weight:600}
+#stage.euro{background:#1c0440;place-items:center start;padding:0 var(--r) 0 var(--l)}
+#stage.euro canvas{position:absolute;inset:0;width:100%;height:100%}
+.et{position:relative;max-width:min(100%,86cqw);transform:translateY(-7%)}
+.et b{display:block;font-weight:700;font-style:italic;letter-spacing:-.045em;line-height:.92;color:#fff;text-wrap:balance;font-size:clamp(34px,min(calc(134cqw/var(--n,8)),25cqh),210px);text-shadow:.045em .04em 0 #ff2fa8,-.035em -.02em 0 #14c8ffcc,0 .04em .5em #12022ecc}
+.et span{display:inline-block;margin-top:.5em;font-weight:700;font-size:clamp(20px,min(6cqw,9cqh),60px);line-height:1.1;background:#c8ff2e;color:#16032f;padding:.18em .5em;transform:skewX(-9deg)}
+.et.in{animation:up .3s ease-out}
+.yt{display:inline-block;color:#fff;font-weight:600;font-size:1.12em;padding:9px 0;text-underline-offset:3px}
 #info:not([hidden]){z-index:1}
 #wrap{position:relative;container-type:size;overflow:hidden}
 #wrap #stage{position:absolute;inset:0}
@@ -403,9 +410,10 @@ body[data-view=rank] #rankv{display:block}
 <dialog id="pause"><h2>Pausat</h2><button class="cta" id="cont">Fortsätt</button><button class="ghost snd2">Ljud</button><button class="ghost" id="leave">Spara och avsluta</button></dialog>
 <dialog id="cred"><h2>Om bilderna</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. På en del flygplan är texten suddad. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
 
-<script src="data.js?v=12"></script>
-<script src="fragor.js?v=12"></script>
-<script src="flags.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="fragor.js?v=13"></script>
+<script src="euro.js?v=13"></script>
+<script src="flags.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
