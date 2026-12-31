@@ -1,6 +1,9 @@
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ALL=[...PHOTOS,...FLAGS], BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
+// Barnnivån: de mest kända flaggorna och platserna
+const KIDS=new Set(('sweden norway denmark finland iceland germany france spain italy unitedkingdom greece switzerland poland netherlands portugal ireland ukraine austria croatia turkey japan china southkorea india thailand vietnam saudiarabia egypt morocco kenya southafrica nigeria unitedstates canada mexico brazil argentina jamaica cuba australia newzealand '+
+  'eiffel goldengate colosseum stonehenge sydney liberty fuji pisa niagara towerbridge taj brandenburg neuschwanstein kinderdijk canyon sagrada machu uluru basil preikestolen burj giza wall bigben chichen everest kilimanjaro moai pena nyhavn christ matterhorn cappadocia santorini acropolis hagia marina baobab hallgrims').split(' '));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nf=n=>Math.round(n).toLocaleString('sv-SE');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -10,7 +13,9 @@ const src=x=>x.t==='f'?'data:image/svg+xml,'+encodeURIComponent(FLAG_SVG[x.id]):
 const ASK={f:'Vilket lands flagga?',l:'I vilket land är vi?',s:'I vilken stad är vi?',n:'Vad heter platsen?'};
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg>', CROSS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-const set=Object.assign({cat:'mix',len:10,tempo:12,n:1,names:[],sound:true},load('set',{}));
+const set=Object.assign({cat:'mix',len:10,tempo:12,n:1,names:[],lvs:[],sound:true},load('set',{}));
+set.lvs??=[];
+const lvOf=i=>set.lvs[i]==='b'?'b':'v';
 let seen=load('seen',[]), known=new Set(load('known',[])), G=null, cur=null, phase='', raf=0, timer=0;
 
 // ---------- ljud
@@ -27,45 +32,54 @@ const paintSound=()=>{const on=set.sound;$('.snd').innerHTML='<svg viewBox="0 0 
 const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();if(set.sound)ding(0)};
 
 // ---------- start
-const pool=()=>set.cat==='mix'?ALL:set.cat==='f'?FLAGS:PHOTOS;
+const pool=(lv='v')=>(set.cat==='mix'?ALL:set.cat==='f'?FLAGS:PHOTOS).filter(x=>lv==='v'||KIDS.has(x.id));
 const hero=['santorini','moraine','machu','towerbridge','nyhavn','taj','chefchaouen','wadirum','paro','goldengate'];
 let hi=Math.random()*hero.length|0,hs=0;
 const nextHero=()=>{const [a,b]=$$('#hero img'),el=hs%2?b:a,ot=hs%2?a:b;hs++;const im=new Image;im.onload=()=>{el.src=im.src;el.className='on';ot.className=''};im.src='img/'+hero[hi++%hero.length]+'.jpg'};
 nextHero();setInterval(()=>{if(document.body.dataset.view==='home'&&!document.hidden)nextHero()},7000);
 
 const paintNames=()=>{const n=set.n;$('#names').hidden=n<2;$('#lenlab').textContent=n>1?'Frågor var':'Frågor';
-  if(n>1)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input id="name${i}" data-i="${i}" maxlength="14" autocomplete="off" aria-label="Namn på spelare ${i+1}" placeholder="Spelare ${i+1}" value="${esc(set.names[i]||'')}">`).join('')};
+  if(n>1)$('#names').innerHTML=Array.from({length:n},(_,i)=>`<label><input id="name${i}" data-i="${i}" maxlength="14" autocomplete="off" aria-label="Namn på spelare ${i+1}" placeholder="Spelare ${i+1}" value="${esc(set.names[i]||'')}"><button id="lv${i}" data-i="${i}" aria-label="Nivå för spelare ${i+1}: ${lvOf(i)==='b'?'barn':'vuxen'}" aria-pressed="${lvOf(i)==='b'}">${lvOf(i)==='b'?'Barn':'Vuxen'}</button></label>`).join('');
+  $('#lvrow').hidden=n>1;document.body.classList.toggle('multi',n>1);$('#lvnote').hidden=!Array.from({length:n},(_,i)=>lvOf(i)).includes('b')};
 const paintHome=()=>{
-  $$('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(set[s.dataset.k])===b.dataset.v)));
+  $$('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(s.dataset.k==='lv'?lvOf(0):set[s.dataset.k])===b.dataset.v)));
   paintNames();
   $('[data-k=len] [data-v="0"]').textContent=set.n>1?'Max':'Alla';
-  $('#stat').textContent=known.size?`${known.size} av ${ALL.length} klarade`:`${pool().length} frågor`;
+  $('#stat').textContent=known.size?`${known.size} av ${ALL.length} klarade`:`${pool(set.n>1?'v':lvOf(0)).length} frågor`;
   const g=load('game',null),r=$('#resume');r.hidden=!g;if(g)r.textContent=`Fortsätt på fråga ${g.i+1} av ${g.q.length}`};
 const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='end')$('#end').scrollTop=0};
-$$('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=k==='cat'?b.dataset.v:+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
+$$('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;if(k==='lv')set.lvs[0]=b.dataset.v;else set[k]=k==='cat'?b.dataset.v:+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
+$('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=lvOf(i)==='b'?'v':'b';save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i).focus()});
 $('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.value;save('set',set)});
 
 // ---------- frågor
-const make=x=>{
+const make=(x,lv='v')=>{
   let w;
-  if(x.t==='f'){
+  if(lv==='b'){                           // barn: svar som skiljer sig tydligt
+    const kid=a=>a.filter(y=>KIDS.has(y.id)&&y.a!==x.a);
+    w=shuffle([...new Set((x.t==='f'?kid(FLAGS).filter(y=>y.r!==x.r):kid(x.t==='l'?FLAGS:PHOTOS.filter(y=>y.t===x.t))).map(y=>y.a))]).slice(0,2);
+  }else if(x.t==='f'){
     const clash={luxembourg:'netherlands',netherlands:'luxembourg'}[x.id];
     const o=shuffle(FLAGS.filter(y=>y!==x&&y.id!==clash)),near=o.filter(y=>y.r===x.r);
     w=[...near.slice(0,2),...o].slice(0,2).map(y=>y.a);
   }else w=shuffle(x.w).slice(0,2);
-  return{id:x.id,o:shuffle([x.a,...w])}};
+  return{id:x.id,o:shuffle([x.a,...w]),k:lv==='b'?1.5:1}};
 const pick=(p,k)=>{                       // osedda frågor först, därefter blandas allt om
   const s=new Set(seen),fresh=shuffle(p.filter(x=>!s.has(x.id)));
   const out=fresh.slice(0,k);
   if(out.length<k){const old=p.filter(x=>s.has(x.id));seen=seen.filter(id=>!old.some(x=>x.id===id));out.push(...shuffle(old).slice(0,k-out.length))}
   return out};
-const choose=k=>{
-  if(set.cat!=='mix'||k>=ALL.length)return shuffle(pick(pool(),k));
-  const p=Math.min(PHOTOS.length,Math.ceil(k/2));return shuffle([...pick(PHOTOS,p),...pick(FLAGS,k-p)])};
+const choose=(lv,k,used)=>{
+  const free=pool(lv).filter(x=>!used.has(x.id)),ph=free.filter(x=>x.t!=='f'),fl=free.filter(x=>x.t==='f');
+  if(set.cat!=='mix'||k>=free.length)return shuffle(pick(free,k));
+  const p=Math.max(k-fl.length,Math.min(ph.length,Math.ceil(k/2)));return shuffle([...pick(ph,p),...pick(fl,k-p)])};
 const start=()=>{
-  const n=set.n,max=Math.floor(pool().length/n),each=set.len?Math.min(set.len,max):max;
-  G={T:set.tempo,i:0,q:choose(each*n).map(make),log:[],
-    pl:Array.from({length:n},(_,i)=>({name:(set.names[i]||'').trim()||'Spelare '+(i+1),score:0,ok:0,streak:0,best:0,ms:0}))};
+  const n=set.n,lv=Array.from({length:n},(_,i)=>lvOf(i)),nb=lv.filter(v=>v==='b').length;
+  const max=Math.min(Math.floor(pool().length/n),nb?Math.floor(pool('b').length/nb):Infinity),each=set.len?Math.min(set.len,max):max;
+  const used=new Set(),draw={};           // barnens frågor väljs först, så att ingen fråga kommer två gånger
+  for(const v of['b','v']){const k=lv.filter(x=>x===v).length*each;draw[v]=k?choose(v,k,used):[];draw[v].forEach(x=>used.add(x.id))}
+  G={T:set.tempo,i:0,q:Array.from({length:each*n},(_,i)=>{const v=lv[i%n];return make(draw[v].pop(),v)}),log:[],
+    pl:lv.map((v,i)=>({name:(set.names[i]||'').trim()||'Spelare '+(i+1),lv:v,score:0,ok:0,streak:0,best:0,ms:0}))};
   save('game',null);go()};
 const go=()=>{view('play');countdown()};
 const preload=i=>{const q=G.q[i];if(q&&BY[q.id].t!=='f')new Image().src=src(BY[q.id])};
@@ -81,7 +95,7 @@ const hud=()=>{const p=who();$('#cnt').textContent=(G.pl.length>1?p.name+' · ':
 
 let ready;
 const prep=()=>{                          // bygger frågan, klockan går först när bilden syns
-  const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x};hud();
+  const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x,T:G.T*(q.k||1)};hud();
   $('#info').hidden=true;$('#q').textContent=ASK[x.t];$('#worth').textContent=nf(1000)+' p';
   $('#time').className='';$('#time i').style.transform='';
   $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt" id="o${i}" disabled style="opacity:1"><kbd>${i+1}</kbd><span>${esc(o)}</span>${TICK}</button>`).join('');
@@ -99,10 +113,10 @@ const ask=()=>{
     $$('.opt').forEach(b=>{b.disabled=false;b.style.opacity=''});
     phase='ask';c.t0=performance.now();c.last=99;if($('#pause').open||document.hidden)hold();raf=requestAnimationFrame(tick)},
   ()=>{if(cur!==c)return;                 // bilden saknas: byt mot en flagga som inte är med
-    const used=new Set(G.q.map(q=>q.id)),f=shuffle(FLAGS.filter(x=>!used.has(x.id)))[0]||shuffle(FLAGS)[0];G.q[G.i]=make(f);prep();ask()})};
-const left=()=>Math.max(0,1-((cur.held||performance.now())-cur.t0)/(G.T*1000));
+    const used=new Set(G.q.map(q=>q.id)),f=shuffle(FLAGS.filter(x=>!used.has(x.id)))[0]||shuffle(FLAGS)[0];G.q[G.i]=make(f,G.q[G.i].k>1?'b':'v');prep();ask()})};
+const left=()=>Math.max(0,1-((cur.held||performance.now())-cur.t0)/(cur.T*1000));
 const worth=l=>Math.round((100+900*l)/10)*10;
-const tick=()=>{if(phase!=='ask')return;const l=left(),s=Math.ceil(l*G.T);
+const tick=()=>{if(phase!=='ask')return;const l=left(),s=Math.ceil(l*cur.T);
   $('#time i').style.transform=`scaleX(${l})`;$('#worth').textContent=nf(worth(l))+' p';
   if(l<.3)$('#time').className='low';
   if(s<=3&&s<cur.last&&s>0&&!cur.held){beep(880,0,.05,.05)}cur.last=s;
@@ -112,7 +126,7 @@ const release=()=>{if(cur?.held){cur.t0+=performance.now()-cur.held;cur.held=0}}
 
 const answer=k=>{
   if(phase!=='ask'||cur.held)return;const l=left();phase='done';cancelAnimationFrame(raf);
-  const {q,x}=cur,p=who(),ok=q.o[k]===x.a,ms=(1-l)*G.T*1000;let pts=0,bonus=0;
+  const {q,x}=cur,p=who(),ok=q.o[k]===x.a,ms=(1-l)*cur.T*1000;let pts=0,bonus=0;
   if(ok){pts=worth(l);p.streak++;p.best=Math.max(p.best,p.streak);if(p.streak>2)bonus=Math.min(500,(p.streak-2)*50);p.score+=pts+bonus;p.ok++;known.add(x.id);ding(p.streak)}
   else{p.streak=0;known.delete(x.id);thud();try{navigator.vibrate?.(120)}catch{}}
   p.ms+=ms;seen=[...seen.filter(i=>i!==x.id),x.id];save('seen',seen);save('known',[...known]);
@@ -140,7 +154,7 @@ const finish=()=>{
   const top=[...G.pl].sort((a,b)=>b.score-a.score),share=p.ok/n;
   $('#total').hidden=!solo;$('#board').hidden=solo;
   if(solo){
-    const key=[set.cat,n,G.T].join('-'),best=load('best',{}),old=best[key]||0,rec=p.score>old&&p.score>0;if(rec){best[key]=p.score;save('best',best)}
+    const key=[set.cat,n,G.T].join('-')+(p.lv==='b'?'-barn':''),best=load('best',{}),old=best[key]||0,rec=p.score>old&&p.score>0;if(rec){best[key]=p.score;save('best',best)}
     $('#rank').textContent=(rec&&old?'Nytt rekord! ':'')+(share===1?'Alla rätt. Felfritt.':share>=.8?'Världsvan.':share>=.5?'Bra rest.':'Dags att packa väskan igen.');
     const t=$('#total'),t0=performance.now();const run=()=>{if(phase!=='end')return;const k=Math.min(1,(performance.now()-t0)/900);t.textContent=nf(p.score*(1-(1-k)**3));if(k<1)requestAnimationFrame(run)};
     matchMedia('(prefers-reduced-motion:reduce)').matches?t.textContent=nf(p.score):run();
