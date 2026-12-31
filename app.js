@@ -128,9 +128,9 @@ const choose=(lv,k,used)=>{
   const of=(t,f)=>p.filter(x=>x.th.includes(t)&&f(x));
   const nyck=x=>x.t==='a'?x.a:x.t==='e'?'e'+x.s2.i:0;     // samma flygbolag eller låt inte två gånger tätt inpå
   const sist=a=>{const s=new Set(seen.slice(-40).map(i=>BY[i]&&nyck(BY[i])).filter(Boolean)),b=[],c=[];a.forEach(x=>{const k=nyck(x);if(k&&s.has(k))c.push(x);else{s.add(k);b.push(x)}});return[...b,...c]};
-  deal(ths.map(t=>sist(shuffle(of(t,x=>!at.has(x.id))))));        // en sedd fråga kommer först när alla osedda är slut
+  deal(ths.map(t=>varannan(sist(shuffle(of(t,x=>!at.has(x.id)))),Math.random()<.5)));        // en sedd fråga kommer först när alla osedda är slut
   if(out.size<k)[...p].filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id)).slice(0,k-out.size).forEach(x=>out.add(x));
-  return shuffle([...out])};
+  return varannan(shuffle([...out]),false)};
 const start=()=>{
   claim();
   const {n,lv,each}=plan();

@@ -100,16 +100,19 @@ Get-A-Way|Maxx|1993
 Slave to the Music|Twenty 4 Seven|1993
 Vill ha dig|Drömhus|1998`.split('\n').map((l,i)=>{const [t,g,y]=l.replace(/^\*/,'').split('|');return{i,t,g,y:+y,k:l[0]==='*'}});
 
-// Varje låt ger en fråga om året och en om gruppen eller låten
+// Varje låt ger en fråga om året och en om vad låten heter
 const EURO=SONGS.flatMap(s=>{
-  const b={t:'e',th:'eurodance',s2:s,p:`${s.t} med ${s.g} kom ${s.y}`},om=s.i%3===2;
+  const b={t:'e',th:'eurodance',s2:s,p:`${s.t} med ${s.g} kom ${s.y}`};
   return[{...b,id:'e_y'+s.i,a:String(s.y),big:s.t,sub:s.g,ask:'Vilket år kom låten?'},
-    om?{...b,id:'e_g'+s.i,a:s.t,big:s.g,sub:'',ask:'Vilken låt gjorde artisten?',k:s.k}:{...b,id:'e_g'+s.i,a:s.g,big:s.t,sub:'',ask:'Vem gjorde låten?',k:s.k}]});
+    {...b,id:'e_g'+s.i,a:s.t,big:s.g,sub:String(s.y),ask:'Vad heter låten?',k:s.k}]});
+// varannan fråga om låtens namn, varannan om året
+const varannan=(a,först)=>{const y=a.filter(x=>x.t==='e'&&x.id[2]==='y'),g=a.filter(x=>x.t==='e'&&x.id[2]==='g');let n=först;
+  return a.map(x=>x.t!=='e'?x:((n=!n)?(g.shift()||y.shift()):(y.shift()||g.shift())))};
 const euroWrong=x=>{
   const s=x.s2,mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
   if(x.id[2]==='y'){const o=mix([-5,-4,-3,-2,2,3,4,5].map(d=>s.y+d).filter(y=>y>=1989&&y<=1999)),a=o[0],b=o.find(y=>Math.abs(y-a)>1);return[a,b].map(String)}
   const near=mix(SONGS.filter(o=>o.g!==s.g)),out=[],seen=new Set;
-  for(const o of near){if(seen.has(o.g))continue;seen.add(o.g);out.push(x.a===s.t?o.t:o.g);if(out.length===2)break}
+  for(const o of near){if(seen.has(o.g))continue;seen.add(o.g);out.push(o.t);if(out.length===2)break}
   return out};
 
 // ---------- scenen: laser, blänkande skiva och ett dansande publikhav, ritat i takt
