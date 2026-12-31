@@ -86,8 +86,8 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 .some .tm[aria-pressed=false] img{filter:brightness(.62) saturate(.75)}
 .tm[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--c)}
 .tm[aria-pressed=true]::after{content:"";position:absolute;top:7px;right:7px;width:27px;height:27px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2305262b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4L18 8'/%3E%3C/svg%3E") center/100%}
-.tm.big{grid-column:1/-1;min-height:118px;padding:14px;font-size:27px;letter-spacing:-.025em;gap:3px}
-.tm.wide{grid-column:1/-1}
+.tm.big{grid-column:span 2;grid-row:span 2;min-height:118px;padding:14px;font-size:27px;letter-spacing:-.025em;gap:3px}
+#t_flygbolag img,#t_eurodance img{object-position:100% 50%}
 .tm.big::before{background:linear-gradient(75deg,#04181be0,#04181b80 38%,#04181b00 66%)}
 .tm.big small{font-size:15px;font-weight:500;letter-spacing:0}
 .two{display:grid;gap:12px}
@@ -113,7 +113,7 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  .brand h1{font-size:clamp(60px,8vw,190px)}
  #setup{align-content:safe center;gap:clamp(10px,1.7vh,26px);background:var(--bg);padding:clamp(20px,3vh,60px) clamp(28px,2.4vw,56px);font-size:clamp(17px,1.05vw,24px)}
  .row{grid-template-columns:1fr;gap:8px}.two{grid-template-columns:1fr 1fr;gap:16px}
- #themes .big{grid-column:span 3}#themes .wide{grid-column:auto}
+ #themes .big{grid-column:span 3;grid-row:auto}
  #themes{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,.75vw,18px)}
  .tm{min-height:clamp(96px,11vh,190px);font-size:clamp(15px,1vw,23px);padding:clamp(9px,.7vw,16px)}
  .tm.big{min-height:clamp(96px,11.5vh,200px);font-size:clamp(26px,2vw,46px);padding:clamp(14px,1vw,24px)}.tm.big small,#start small{font-size:clamp(15px,.95vw,21px)}
@@ -185,12 +185,11 @@ const splashOn=Promise.race([Promise.all(LK.map(k=>new Promise(r=>{const i=new I
     <button id="purse"></button>
     <div class="tmh"><h2>Välj teman</h2><button id="mix">Blanda alla</button></div>
     <div id="themes" role="group" aria-label="Teman, välj ett eller flera"></div>
-    <button id="minb"></button>
     <div class="two"><div class="row"><span id="lenlab">Frågor</span><div class="seg" data-k="len"><button data-v="10">10</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="0">Alla</button></div></div>
     <div class="row"><span>Tempo</span><div class="seg" data-k="tempo"><button data-v="20">Lugnt</button><button data-v="12">Normalt</button><button data-v="6">Blixt</button></div></div></div>
     <button class="cta" id="start">Starta<small id="gosub"></small></button>
     <button class="ghost" id="resume" hidden></button>
-    <div class="foot"><span id="stat"></span><button id="credbtn">Om bilderna</button></div>
+    <div class="foot"><span id="stat"></span><button id="credbtn">Om bild och musik</button></div>
   </section>
 </main>
 <script>document.getElementById('lm0').outerHTML=markSVG('lm')</script>
@@ -218,9 +217,6 @@ const splashOn=Promise.race([Promise.all(LK.map(k=>new Promise(r=>{const i=new I
 .txt .qrow h2{color:var(--mut);font-weight:600}
 #stage.euro{background:#1c0440;place-items:center start;padding:0 var(--r) 0 var(--l)}
 #stage.euro canvas{position:absolute;inset:0;width:100%;height:100%}
-.lys{position:relative;width:min(100%,900px);display:grid;gap:clamp(8px,3cqh,22px);justify-items:start;transform:translateY(-7%)}.lys .et{transform:none}.lys .et b{font-size:clamp(30px,min(9cqw,16cqh),110px)}
-#eq{position:static!important;height:clamp(90px,36cqh,300px)!important;filter:drop-shadow(0 4px 16px #12022e)}.lys:has(.et) #eq,.lys:has(.et) #igen{display:none}
-#igen{min-height:48px;padding:0 22px;border-radius:14px;background:#fff;color:#16032f;font-weight:700;font-size:18px}
 .et{position:relative;max-width:min(100%,86cqw);transform:translateY(-7%)}
 .et b{display:block;font-weight:700;font-style:italic;letter-spacing:-.045em;line-height:.92;color:#fff;text-wrap:balance;font-size:clamp(34px,min(calc(134cqw/var(--n,8)),25cqh),210px);text-shadow:.045em .04em 0 #ff2fa8,-.035em -.02em 0 #14c8ffcc,0 .04em .5em #12022ecc}
 .et span{display:inline-block;margin-top:.5em;font-weight:700;font-size:clamp(20px,min(6cqw,9cqh),60px);line-height:1.1;background:#c8ff2e;color:#16032f;padding:.18em .5em;transform:skewX(-9deg)}
@@ -392,6 +388,7 @@ body[data-view=rank] #rankv{display:block}
 @media (min-width:900px) and (min-height:521px){#purse{padding:7px 14px}.pt>b{font-size:1.1em}.acts{padding-top:18px}#gain{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px 50px}}
 @media (min-width:900px) and (min-height:521px) and (max-height:920px){#purse .badge{width:34px}#purse{padding:5px 14px}#setup .row{grid-template-columns:auto minmax(0,1fr);gap:12px}#setup .two{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}.two .seg button{padding:0}#themes .tm{min-height:70px}#setup{gap:8px;padding-top:12px;padding-bottom:12px}.tmh{margin-top:0}}
 @media (min-width:900px) and (max-width:1360px) and (min-height:521px){#setup .two{grid-template-columns:1fr 1fr}#setup .two .row{grid-template-columns:1fr;gap:3px}#themes .tm:not(.big){font-size:14px;letter-spacing:-.035em}.two .seg button{font-size:16px}}
+@media (min-width:900px) and (max-width:1360px){#themes #t_huvudstader{font-size:13px;letter-spacing:-.05em}}
 @media (min-width:900px) and (max-width:1180px){#themes .tm:not(.big){font-size:13px;padding:6px}}
 #up{position:fixed;inset:0;z-index:15;background:#031a1ef5;display:grid;place-content:center;justify-items:center;gap:26px;padding:24px;text-align:center;overflow:hidden;animation:in .25s}
 #upin{position:relative;display:grid;gap:12px;justify-items:center;font-size:clamp(20px,1.800vw,34px)}#upin h2{font-size:clamp(46px,8vw,130px);letter-spacing:-.045em;line-height:1}#up.one .badge{width:min(46vw,30vh,300px);animation:bd .7s .1s cubic-bezier(.2,.9,.3,1.4) both}
@@ -399,19 +396,6 @@ body[data-view=rank] #rankv{display:block}
 #up .gr{text-align:left;width:min(84vw,420px);grid-template-columns:56px 1fr}#up .gr .badge{width:56px}
 #upok{position:relative;min-width:min(80vw,340px)}
 #rain span{position:absolute;top:-60px;font-size:calc(var(--s)*30px);animation:rain 2.200s ease-in both}@keyframes rain{to{transform:translateY(calc(100vh + 90px)) rotate(300deg)}}
-#t_mina{display:none}.egna #t_mina{display:grid}
-#minb{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:58px;padding:7px 12px;border-radius:14px;background:#3b0764;box-shadow:inset 0 0 0 1.5px #ff7ad188}
-#minb>svg{width:27px;height:27px;fill:none;stroke:#ffd24a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#minb b{display:block;font-size:17px;line-height:1.15}#minb small{color:#e2cdf5;font-size:14.500px;line-height:1.2;display:block}
-body[data-view=mina] #minav{display:block}
-#minav{overflow-y:auto;background:var(--bg);padding:calc(var(--t) + 14px) var(--r) calc(var(--b) + 30px) var(--l)}#minav>*{max-width:820px}
-#minav .lead{font-size:18px;margin-bottom:16px;max-width:52ch}#mval{display:grid;place-items:center;text-align:center;cursor:pointer;position:relative}#mval.pa{opacity:.6;pointer-events:none}#mval input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}#mval:focus-within{outline:3px solid var(--hi);outline-offset:3px}
-#mstat{min-height:1.4em;margin:12px 0;font-weight:600;color:#ffd24a}.tips{color:var(--mut);font-size:16px;margin-bottom:8px;max-width:60ch}
-#mspela{width:100%;background:#ffd24a;margin-bottom:6px}
-#mlist{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}#mlist li{display:grid;grid-template-columns:46px minmax(0,1fr) 44px;gap:10px;align-items:center;background:var(--bg2);border-radius:14px;padding:8px}
-#mlist div{display:grid;gap:4px}#mlist input{background:none;border:0;border-bottom:1.5px solid #ffffff2e;border-radius:0;padding:4px 2px;font-size:17px;font-weight:600;width:100%}#mlist input+input{font-weight:400;font-size:16px;color:var(--mut)}
-.mp,.mx{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.mp{background:#ffd24a}.mp svg{width:24px;fill:#2b2000}.mx svg{width:20px;fill:none;stroke:var(--mut);stroke-width:2.500;stroke-linecap:round}
-#mtom{width:100%}#mtomd[open]{display:grid;gap:12px}#mtomd h2,#mtomd p{margin:0}#mtomd .ghost{min-height:56px}
-@media (min-width:900px) and (min-height:521px){#themes.egna .big{grid-column:span 2}#minb{min-height:46px;padding:4px 14px}#minb span:nth-child(2){display:flex;gap:12px;align-items:baseline}}
 #resetd[open]{display:grid;gap:12px}#resetd h2,#resetd p{margin:0}#resetd p{color:var(--mut);margin-bottom:6px}.dang{min-height:56px;border-radius:14px;background:var(--no);color:#2b0505;font-weight:700}#resetd .ghost{min-height:56px}
 @media (orientation:landscape) and (max-height:520px){#up{gap:12px}#up.one .badge{width:84px}#upin{gap:4px}#upin h2{font-size:44px}}
 @media (prefers-reduced-motion:reduce){#rain{display:none}}
@@ -422,27 +406,15 @@ body[data-view=mina] #minav{display:block}
   <div class="rg"><section><div id="me"></div><h3>Spelare</h3><ul id="plist"></ul><button class="ghost" id="reset">Nollställ</button></section>
   <section><h3>Nivåer</h3><ul id="ladder"></ul></section></div>
 </main>
-<main id="minav" class="view">
-  <header class="rh"><button class="ic" id="minax" aria-label="Tillbaka"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mina låtar</h1><span id="mnum"></span></header>
-  <p class="lead">Välj låtar du har som filer. Spelet klipper ut en snutt ur varje låt. Sen får man höra 10 sekunder och gissa vad den heter.</p>
-  <label class="cta" id="mval">Välj låtfiler<input type="file" id="mfil" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg"></label>
-  <p id="mstat" role="status"></p>
-  <button class="cta" id="mspela" hidden>Spela med mina låtar</button>
-  <p class="tips">Mp3, m4a, wav och flac fungerar. På iPhone väljer du dem från appen Filer. Låtar från Spotify och Apple Music går inte att använda. Snuttarna sparas bara på den här enheten.</p>
-  <ul id="mlist"></ul>
-  <button class="ghost" id="mtom" hidden>Ta bort alla låtar</button>
-</main>
-<dialog id="mtomd"><h2>Ta bort alla låtar?</h2><p>Snuttarna försvinner från spelet. Dina filer påverkas inte.</p><button class="dang" id="mtomj">Ta bort alla</button><button class="ghost" id="mtomn">Avbryt</button></dialog>
 <div id="up" hidden role="dialog" aria-label="Ny nivå"><div id="rain" aria-hidden="true"></div><div id="upin"></div><button class="cta" id="upok">Fortsätt</button></div>
 <dialog id="resetd"><h2>Nollställa?</h2><p>Guldmynten och nivåerna försvinner. Det går inte att ångra.</p><button class="dang" id="r1"></button><button class="dang" id="rall"></button><button class="ghost" id="rno">Avbryt</button></dialog>
 <dialog id="pause"><h2>Pausat</h2><button class="cta" id="cont">Fortsätt</button><button class="ghost snd2">Ljud</button><button class="ghost" id="leave">Spara och avsluta</button></dialog>
-<dialog id="cred"><h2>Om bilderna</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. På en del flygplan är texten suddad. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
+<dialog id="cred"><h2>Om bild och musik</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. På en del flygplan är texten suddad. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
 
-<script src="data.js?v=15"></script>
-<script src="fragor.js?v=15"></script>
-<script src="euro.js?v=15"></script>
-<script src="mina.js?v=15"></script>
-<script src="flags.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="data.js?v=17"></script>
+<script src="fragor.js?v=17"></script>
+<script src="euro.js?v=17"></script>
+<script src="flags.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

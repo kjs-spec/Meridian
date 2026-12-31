@@ -16,8 +16,7 @@ const KIDS=new Set(('sweden norway denmark finland iceland germany france spain 
 ALL.forEach(x=>x.k&&KIDS.add(x.id));
 // Vuxennivån: allt utom barnfrågorna. Några bilder är lagom för båda, och Året 2026 är nyheter för alla
 const BOTH=new Set('neuschwanstein kinderdijk preikestolen uluru moai pena cappadocia hagia marina baobab hallgrims basil chichen sagrada kilimanjaro kalmar orebro visby uppsala kiruna f40 countach'.split(' '));
-const egen=new Map;                         // eurodancelåtar som finns som egen fil
-const fits=(x,lv)=>x.t==='m'?true:x.t==='e'&&x.id[2]==='g'&&egen.has(x.s2.i)?false:lv==='b'?KIDS.has(x.id):!KIDS.has(x.id)||BOTH.has(x.id)||x.th[0]==='2026'||x.t==='e'||x.t==='a'&&!/^fb_(finnair|ryanair|qantas|klm|jal)$/.test(x.id);
+const fits=(x,lv)=>lv==='b'?KIDS.has(x.id):!KIDS.has(x.id)||BOTH.has(x.id)||x.th[0]==='2026'||x.t==='e'||x.t==='a'&&!/^fb_(finnair|ryanair|qantas|klm|jal)$/.test(x.id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nf=n=>Math.round(n).toLocaleString('sv-SE');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -32,7 +31,7 @@ const asks=x=>x.ask||(x.t==='c'?`Vad heter huvudstaden ${PA.includes(x.l)?'på':
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg>', CROSS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 const old=load('set',{});
-const set=Object.assign({th:old.cat==='f'?['flaggor']:old.cat==='p'?['platser']:[],len:10,tempo:12,n:1,names:[],lvs:[],sound:true},old);
+const set=Object.assign({th:old.cat==='f'?['flaggor']:old.cat==='p'?['platser']:[],len:10,tempo:12,n:1,names:[],lvs:[],sound:true},old);set.th=set.th.filter(t=>THEMES.some(h=>h.id===t));
 set.lvs??=[];set.th=(Array.isArray(set.th)?set.th:[]).filter(t=>TH[t]);delete set.cat;   // tom lista = blanda alla
 const lvOf=i=>set.lvs[i]==='b'?'b':'v';
 let seen=load('seen',[]), known=new Set(load('known',[])), G=null, cur=null, phase='', raf=0, timer=0;
@@ -64,18 +63,16 @@ const paintSound=()=>{const on=set.sound;$('.snd').innerHTML='<svg viewBox="0 0 
 const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();if(!set.sound)Beat.stop();if(set.sound)ding(0)};
 
 // ---------- start
-let MINA=[];
-const active=()=>{const v=set.th.filter(t=>t!=='mina'||MINA.length);return v.length?v:THEMES.map(h=>h.id).filter(t=>t!=='mina'||MINA.length>9)};
+const active=()=>set.th.length?set.th:THEMES.map(h=>h.id);
 const pool=(lv='v')=>{const on=new Set(active());return ALL.filter(x=>x.th.some(t=>on.has(t))&&fits(x,lv))};
 const plan=()=>{                          // hur många frågor var som får plats
   const n=set.n,lv=Array.from({length:n},(_,i)=>lvOf(i)),nb=lv.filter(v=>v==='b').length;
-  const B=pool('b'),V=pool('v'),both=V.filter(x=>KIDS.has(x.id)||x.t==='m').length,ok=k=>nb*k<=B.length&&(n-nb)*k<=V.length-(nb?Math.min(nb*k,both):0);
+  const B=pool('b'),V=pool('v'),both=V.filter(x=>KIDS.has(x.id)).length,ok=k=>nb*k<=B.length&&(n-nb)*k<=V.length-(nb?Math.min(nb*k,both):0);
   let max=Math.floor((nb<n?V.length+(nb?B.length:0):B.length)/n);while(max>1&&!ok(max))max--;return{n,lv,max,each:set.len?Math.min(set.len,max):max}};
 const paintThemes=()=>{
-  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':h.id==='flygbolag'||h.id==='eurodance'||h.id==='mina'?' wide':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
+  if(!$('#themes').firstChild)$('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}"><img src="tema/${h.id}.jpg" alt="" draggable="false"><span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
   $$('.tm').forEach(b=>b.setAttribute('aria-pressed',set.th.includes(b.dataset.t)));
-  $('#themes').classList.toggle('some',!!set.th.length);$('#themes').classList.toggle('egna',!!MINA.length);
-  $('#minb').innerHTML=icon(TH.mina)+`<span><b>${MINA.length?'Mina låtar':'Hör riktiga snuttar'}</b><small>${MINA.length?`${MINA.length} ${MINA.length===1?'låt':'låtar'}, lägg till eller ändra`:'Lägg till dina egna låtfiler'}</small></span><span class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>`;const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
+  $('#themes').classList.toggle('some',!!set.th.length);const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
 const hero=['santorini','moraine','machu','towerbridge','nyhavn','taj','chefchaouen','wadirum','paro','goldengate'];
 let hi=Math.random()*hero.length|0,hs=0;
 const nextHero=()=>{const [a,b]=$$('#hero img'),el=hs%2?b:a,ot=hs%2?a:b;hs++;const im=new Image;im.onload=()=>{el.src=im.src;el.className='on';ot.className=''};im.src='img/'+hero[hi++%hero.length]+'.jpg'};
@@ -102,7 +99,7 @@ const paintHome=()=>{
 const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='rank')paintRank();if(v==='end')$('#end').scrollTop=0};
 $$('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
-  set.th=set.th.includes(t)?set.th.filter(x=>x!==t):[...set.th,t];if(t==='mina'&&set.th.includes(t)&&!set.sound){set.sound=true;paintSound()}if(set.th.length===THEMES.length)set.th=[];save('set',set);beep(520,0,.06,.06);paintHome();$('#t_'+t).focus({preventScroll:true})});
+  set.th=set.th.includes(t)?set.th.filter(x=>x!==t):[...set.th,t];if(set.th.length===THEMES.length)set.th=[];save('set',set);beep(520,0,.06,.06);paintHome();$('#t_'+t).focus({preventScroll:true})});
 $('#mix').onclick=()=>{set.th=[];save('set',set);beep(520,0,.06,.06);paintHome()};
 $('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=b.dataset.lv;save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i+set.lvs[i]).focus()});
 $('#names').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
@@ -113,7 +110,6 @@ $('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.
 const make=(x,lv='v')=>{
   let w;
   if(x.t==='e')w=euroWrong(x);
-  else if(x.t==='m'){const u=[...new Set([...shuffle(MINA).map(y=>y.a),...shuffle(SONGS).map(y=>y.t)])].filter(t=>Mina.norm(t)!==Mina.norm(x.a));w=u.slice(0,2)}
   else if(x.t==='q'||PHOTOS2.includes(x))w=shuffle(x.w).slice(0,2);
   else if(x.t==='c'){const o=shuffle(CAPS.filter(y=>y!==x&&(lv==='v'||KIDS.has(y.id)))),near=lv==='v'?o.filter(y=>y.r===x.r):[];w=[...near.slice(0,2),...o].slice(0,2).map(y=>y.a)}
   else if(lv==='b'){                      // barn: svar som skiljer sig tydligt
@@ -130,7 +126,7 @@ const choose=(lv,k,used)=>{
   const at=new Map(seen.map((id,i)=>[id,i])),p=pool(lv).filter(x=>!used.has(x.id)),out=new Set,ths=shuffle(active());
   const deal=piles=>{while(out.size<k&&piles.some(a=>a.length))for(const a of piles){if(out.size>=k)break;let x;while((x=a.shift())&&out.has(x));if(x)out.add(x)}};
   const of=(t,f)=>p.filter(x=>x.th.includes(t)&&f(x));
-  const nyck=x=>x.t==='a'?x.a:x.s2?'e'+x.s2.i:0;     // samma flygbolag eller låt inte två gånger tätt inpå
+  const nyck=x=>x.t==='a'?x.a:x.t==='e'?'e'+x.s2.i:0;     // samma flygbolag eller låt inte två gånger tätt inpå
   const sist=a=>{const s=new Set(seen.slice(-40).map(i=>BY[i]&&nyck(BY[i])).filter(Boolean)),b=[],c=[];a.forEach(x=>{const k=nyck(x);if(k&&s.has(k))c.push(x);else{s.add(k);b.push(x)}});return[...b,...c]};
   deal(ths.map(t=>varannan(sist(shuffle(of(t,x=>!at.has(x.id)))),Math.random()<.5)));        // en sedd fråga kommer först när alla osedda är slut
   if(out.size<k)[...p].filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id)).slice(0,k-out.size).forEach(x=>out.add(x));
@@ -168,17 +164,14 @@ const hud=()=>{const p=who();$('#cnt').textContent=(p.name?p.name+' · ':'')+(G.
 
 let ready;
 const prep=()=>{                          // bygger frågan, klockan går först när bilden syns
-  const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x,T:G.T*(q.k||1)+(x.t==='q'?x.q.length/22:0)};if(x.t==='m')cur.T=Math.max(cur.T,14);   // lästid för textfrågor
+  const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x,T:G.T*(q.k||1)+(x.t==='q'?x.q.length/22:0)};   // lästid för textfrågor
   hud();
   $('#info').hidden=true;$('#q').textContent=asks(x);$('#ask').classList.toggle('txt',x.t==='q');stopClub();$('#worth').textContent=nf(1000)+' p';
   $('#time').className='';$('#time i').style.transform='';
   $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt" id="o${i}" disabled style="opacity:1"><kbd>${i+1}</kbd><span>${esc(o)}</span>${TICK}</button>`).join('');
   if(x.t==='q'){const h=themeOf(x);st.className='text';st.style.setProperty('--c',h.c);st.innerHTML=icon(h,'pic')+`<p class="qt">${esc(x.q)}</p>`;ready=Promise.resolve();cur.im=st.lastChild;return}
-  const kl=x.t==='m'?x:x.t==='e'?egen.get(x.s2.i):0;   // riktig snutt från en egen fil
-  if(x.t==='m'){st.className='euro lyss';st.innerHTML='<canvas></canvas><div class="lys"><canvas id="eq"></canvas><button id="igen" hidden>Hör igen</button></div>';cur.im=st.lastChild;
-    const c=cur;ready=Mina.snutt(x.id,x.rate).then(k=>{c.kl=k});return}
-  if(x.t==='e'){st.className='euro';st.innerHTML=`<canvas></canvas><p class="et"><b>${esc(x.big)}</b>${x.sub?`<span>${esc(x.sub)}</span>`:''}</p>`;ready=Promise.resolve();cur.im=st.lastChild;if(kl){const c=cur;ready=Mina.snutt(kl.id,kl.rate).then(k=>{c.kl=k}).catch(()=>{})}
-    const L=x.big.length,w=Math.max(...x.big.split(/[\s-]/).map(v=>v.length));cur.im.style.setProperty('--n',Math.max(w,Math.min(L,Math.sqrt(L)*3.1)));if(!kl)startClub(x);return}
+  if(x.t==='e'){st.className='euro';st.innerHTML=`<canvas></canvas><p class="et"><b>${esc(x.big)}</b>${x.sub?`<span>${esc(x.sub)}</span>`:''}</p>`;ready=Promise.resolve();cur.im=st.lastChild;
+    const L=x.big.length,w=Math.max(...x.big.split(/[\s-]/).map(v=>v.length));cur.im.style.setProperty('--n',Math.max(w,Math.min(L,Math.sqrt(L)*3.1)));startClub(x);return}
   const box=st.getBoundingClientRect(),ar=x.s?x.s[0]/x.s[1]:1.38,br=(box.width/box.height)||1.5;
   const vis=Math.min(ar/br,br/ar);
   st.className=flagged(x)?'flag':vis<.62?'fit':'';
@@ -190,19 +183,15 @@ const prep=()=>{                          // bygger frågan, klockan går först
 // eurodance: scenen rör sig i takt med kompet
 let clubRaf=0,clubOn=false;
 const stopClub=()=>{clubOn=false;cancelAnimationFrame(clubRaf);Beat.stop()};
-const spela=()=>{const b=$('#igen');if(b)b.hidden=true;Beat.snutt(cur.kl,()=>{if(b&&phase!=='')b.hidden=false})};
-const rita=(cv,A)=>{const d=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
-  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);Beat.staplar(A);const n=A.length,w=W/n;for(let i=0;i<n;i++){const v=A[i>=n/2?(i-n/2)*2:(n/2-1-i)*2+1]||0,h=Math.max(w*.62,v*H);g.fillStyle=i%2?'#ffffff':'#c8ff2e';g.beginPath();g.roundRect?g.roundRect(i*w+w*.19,(H-h)/2,w*.62,h,w*.31):g.rect(i*w+w*.19,(H-h)/2,w*.62,h);g.fill()}};
-const startClub=x=>{stopClub();clubOn=true;const k=cur.kl,cv=$('#stage canvas'),n=x.t==='m'?x.a.length*7+x.a.charCodeAt(0):x.s2.i+(x.id[2]==='y'?50:0),d=club(cv,n),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(k)spela();else if(x.t==='e')Beat.start(n,set.sound);
-  const eq=$('#eq'),A=new Float32Array(28);
-  if(calm&&!eq){d(.4);return}const f=()=>{if(!cv.isConnected)return;d(calm?.4:Beat.now);if(eq)rita(eq,A);clubRaf=requestAnimationFrame(f)};f()};
+const startClub=x=>{stopClub();clubOn=true;const cv=$('#stage canvas'),n=x.s2.i+(x.id[2]==='y'?50:0),d=club(cv,n);cv.setAttribute('role','img');Beat.nytt=()=>cv.setAttribute('aria-label','Diskoscen. Bakgrundsmusik: '+Beat.spår);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;Beat.start(n,set.sound);
+  if(calm){d(.4);return}const f=()=>{if(!cv.isConnected)return;d(Beat.now);clubRaf=requestAnimationFrame(f)};f()};
 const ask=()=>{
-  const c=cur;phase='load';
-  ready.then(()=>{if(cur!==c)return;if(/[em]/.test(c.x.t)&&!clubOn)startClub(c.x);c.im.style.opacity='';c.im.classList.add('in');
+  const c=cur;phase='load';if(c.x.t==='e'&&!clubOn)startClub(c.x);
+  ready.then(()=>{if(cur!==c)return;c.im.style.opacity='';c.im.classList.add('in');
     $$('.opt').forEach(b=>{b.disabled=false;b.style.opacity=''});
     phase='ask';c.t0=performance.now();c.last=99;if($('#pause').open||document.hidden)hold();raf=requestAnimationFrame(tick)},
   ()=>{if(cur!==c)return;                 // bilden saknas: byt mot en fråga utan foto
-    const used=new Set(G.q.map(q=>q.id)),v=G.q[G.i].k>1?'b':'v',f=shuffle(pool(v).filter(x=>!x.s&&x.t!=='m'&&!used.has(x.id)))[0]||shuffle(FLAGS)[0];G.q[G.i]=make(f,v);prep();ask()})};
+    const used=new Set(G.q.map(q=>q.id)),v=G.q[G.i].k>1?'b':'v',f=shuffle(pool(v).filter(x=>!x.s&&!used.has(x.id)))[0]||shuffle(FLAGS)[0];G.q[G.i]=make(f,v);prep();ask()})};
 const left=()=>Math.max(0,1-((cur.held||performance.now())-cur.t0)/(cur.T*1000));
 const worth=l=>Math.round((100+900*l)/10)*10;
 const tick=()=>{if(phase!=='ask')return;const l=left(),s=Math.ceil(l*cur.T);
@@ -224,9 +213,8 @@ const answer=k=>{
   if(x.kl){const im=new Image;im.className='pic in';im.alt=x.a;im.onload=()=>{if(cur?.x===x)cur.im.after(im)};im.src=klar(x)}
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').innerHTML=ok?`+${nf(pts+bonus)}<span class="won">${COIN}+${mynt}</span>`:k<0?'Tiden är ute':'Fel svar';
-  $('#fact').textContent=x.t==='e'||x.t==='m'?x.p:x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
+  $('#fact').textContent=x.t==='e'?x.p:x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
   $('#by').textContent=(bonus?`Varav ${bonus} för ${p.streak} rätt i rad. `:'')+(x.by?'Foto: '+x.by:'');
-  if(x.t==='m')$('#stage .lys').insertAdjacentHTML('afterbegin',`<p class="et"><b>${esc(x.a)}</b>${x.g?`<span>${esc(x.g)}</span>`:''}</p>`);
   if(x.t==='e'){const a=document.createElement('a');a.className='yt';a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.s2.g+' '+x.s2.t);a.textContent='Hör låten på YouTube';a.onclick=()=>{clearTimeout(timer);$('#next').classList.remove('auto');stopClub()};$('#by').append(a)}
   hud();$('#bar').style.setProperty('--p',G.each?(G.i%G.each+1)/G.each:(G.i+1)/G.q.length);
   const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':G.each&&(G.i+1)%G.each===0?'Klar':'Nästa';
@@ -259,7 +247,7 @@ const finish=()=>{
     return`<div class="gr">${badge(i)}<span class="pt"><b>${q.name?esc(q.name)+', ':''}${LV[i][0]}</b>${cbar(c)}<small>${tillNext(c)}</small></span><strong>${COIN}+${nf(q.c||0)}</strong></div>`}).join('');
   if(ups.length)timer=setTimeout(()=>levelUp(ups),1100);
   $('.rev h2').textContent=solo?'Dina svar':'Alla svar';
-  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'||x.t==='e'||x.t==='m'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q||(x.t==='m'?x.g||'Egen låt':x.big+(x.sub?', '+x.sub:'')))}</p></div>`:`<img loading="lazy" alt="" src="${klar(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
+  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'||x.t==='e'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q||x.big+(x.sub?', '+x.sub:''))}</p></div>`:`<img loading="lazy" alt="" src="${klar(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
   [523,659,784,1047].forEach((f,i)=>beep(f,i*.11,.35,.1))};
 
 // ---------- ny nivå
@@ -291,31 +279,10 @@ $('#r1').onclick=()=>{delete purse[pick];pick=null;save('coins',purse);$('#reset
 $('#rall').onclick=()=>{purse={};pick=null;save('coins',null);$('#resetd').close();paintRank()};
 $('#rno').onclick=()=>$('#resetd').close();
 
-// ---------- mina låtar
-let egna=[];
-const byggMina=()=>{                       // gör frågor av de egna låtarna
-  for(const x of MINA){delete BY[x.id];ALL.splice(ALL.indexOf(x),1)}egen.clear();
-  MINA=egna.map(v=>{const s=v.s>=0?SONGS[v.s]:null,x={id:v.id,t:'m',a:v.t,g:v.g,rate:v.rate,ask:'Vad heter låten?',p:v.t+(v.g?' med '+v.g:'')+(v.y?', '+v.y:''),th:s?['mina','eurodance']:['mina'],s2:s};if(s)egen.set(s.i,x);BY[x.id]=x;ALL.push(x);return x});if(!MINA.length&&set.th.includes('mina')){set.th=set.th.filter(t=>t!=='mina');save('set',set)}};
-const hämtaMina=async()=>{try{egna=(await Mina.lista()).sort((a,b)=>a.t.localeCompare(b.t,'sv'))}catch{egna=[]}byggMina();if(document.body.dataset.view==='home')paintHome()};
-const paintMina=()=>{$('#mnum').textContent=egna.length?`${egna.length} ${egna.length===1?'låt':'låtar'}`:'';$('#mspela').hidden=$('#mtom').hidden=!egna.length;
-  $('#mlist').innerHTML=egna.map((v,i)=>`<li data-i="${i}"><button class="mp" aria-label="Provlyssna ${esc(v.t)}"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg></button><div><input data-f="t" value="${esc(v.t)}" aria-label="Låtens namn" maxlength="60"><input data-f="g" value="${esc(v.g)}" aria-label="Artist" placeholder="Artist" maxlength="60"></div><button class="mx" aria-label="Ta bort ${esc(v.t)}">${CROSS}</button></li>`).join('')};
-$('#minb').onclick=()=>{view('mina');paintMina();$('#minav').scrollTop=0};
-$('#minax').onclick=()=>{Beat.stop();view('home')};
-$('#mfil').onchange=async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;const m=$('#mstat'),fel=[];let ok=0;$('#mval').classList.add('pa');
-  for(let i=0;i<F.length;i++){m.textContent=`Klipper låt ${i+1} av ${F.length} …`;await new Promise(r=>setTimeout(r,20));try{await Mina.lägg(F[i]);ok++}catch(x){fel.push(F[i].name+(x?.name==='QuotaExceededError'?' (fullt)':''))}}
-  await hämtaMina();paintMina();$('#mval').classList.remove('pa');
-  m.textContent=(ok?`${ok} ${ok===1?'låt':'låtar'} klar${ok===1?'':'a'}. `:'')+(fel.length?`Gick inte att läsa: ${fel.slice(0,4).join(', ')}${fel.length>4?` och ${fel.length-4} till`:''}. Kopieringsskyddade filer fungerar inte.`:'')};
-$('#mlist').addEventListener('change',async e=>{const v=egna[e.target.closest('li').dataset.i],f=e.target.dataset.f,n=e.target.value.trim();if(f==='t'&&!n){e.target.value=v.t;return}v[f]=n;v.s=Mina.hitta(v.t,v.g);if(v.s>=0)v.y=SONGS[v.s].y;try{await Mina.spara(v)}catch{}byggMina()});
-$('#mlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const v=egna[b.closest('li').dataset.i];
-  if(b.className==='mp'){try{Beat.snutt(await Mina.snutt(v.id,v.rate))}catch{}}else{Beat.stop();await Mina.bort(v.id);await hämtaMina();paintMina()}});
-$('#mspela').onclick=()=>{Beat.stop();set.th=['mina'];if(!set.sound){set.sound=true;paintSound()}save('set',set);start()};
-$('#mtom').onclick=()=>$('#mtomd').showModal();$('#mtomn').onclick=()=>$('#mtomd').close();$('#mtomj').onclick=async()=>{Beat.stop();await Mina.töm();$('#mtomd').close();$('#mstat').textContent='';await hämtaMina();paintMina()};
-hämtaMina();
-
 // ---------- paus, tangenter, skärm
 const pause=()=>{if(phase==='end'||$('#pause').open)return;hold();Beat.stop();clearTimeout(timer);$('#next').classList.remove('auto');$('#pause').showModal()};
 $('#pause').addEventListener('close',()=>{if(document.body.dataset.view!=='play')return;
-  if(/^[em]$/.test(cur?.x.t)&&phase!=='count')startClub(cur.x);
+  if(cur?.x.t==='e'&&phase!=='count')startClub(cur.x);
   if(phase==='ask')release();else if(phase==='count')countdown();else if(phase==='done')auto(2500)});
 const leave=()=>{cancelAnimationFrame(raf);clearTimeout(timer);
   if(phase!=='done'&&G.log.length)save('game',{...G});
@@ -326,17 +293,18 @@ $('#start').onclick=start;$('#again').onclick=()=>{clearTimeout(timer);start()};
 $('#resume').onclick=()=>{const g=load('game',null);if(!g?.q?.every(q=>BY[q.id])){save('game',null);return paintHome()}G=g;go()};
 $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.id[1])};
 $('#next').onclick=next;$('.snd').onclick=$('.snd2').onclick=toggleSound;
-addEventListener('pointerdown',()=>Beat.vakna(),{passive:true});addEventListener('keydown',()=>Beat.vakna());addEventListener('click',()=>Beat.vakna());
-$('#stage').onclick=e=>e.target.id==='igen'?spela():phase==='done'&&next();
+$('#stage').onclick=()=>phase==='done'&&next();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.view==='rank'&&!$('#resetd').open)return closeRank();if(document.body.dataset.view!=='play'||$('#pause').open||e.repeat)return;
   if('123'.includes(e.key)&&phase==='ask'){answer(e.key-1)}
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&phase==='done'){e.preventDefault();next()}
   else if(e.key==='Escape'){e.preventDefault();pause()}});
-document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!=='play')return;if(document.hidden){hold();Beat.stop()}else if(!$('#pause').open){if(/^[em]$/.test(cur?.x.t)&&phase==='ask')startClub(cur.x);release()}});
+document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!=='play')return;if(document.hidden){hold();Beat.stop()}else if(!$('#pause').open){if(cur?.x.t==='e'&&phase==='ask')startClub(cur.x);release()}});
 const fs=$('.full'),el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
 if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))fs.hidden=true;
 fs.onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;try{const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):req.call(el);r?.catch?.(()=>{})}catch{}};
 $('#cred ul').innerHTML=[...PICS,...COVERS].map(x=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.f.replaceAll(' ','_')))}">${esc(x.t==='l'?x.p+', '+x.a:x.a)}</a><br>${esc(x.by)}, ${esc(x.li)}</li>`).join('');
+$('#cred ul').insertAdjacentHTML('beforebegin','<p>Musiken till 90-tals eurodance är fri musik från Wikimedia Commons. Det är bakgrundsmusik i rätt stil, inte låtarna i frågorna.</p><ul>'+MUSIK.map(m=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(m[2].replaceAll(' ','_')).replaceAll("'",'%27'))}">${esc(m[0])}</a><br>${esc(m[1])}, <a target="_blank" rel="noopener" href="https://creativecommons.org/${m[4]==='CC0'?'publicdomain/zero/1.0':'licenses/by-sa/3.0'}/">${m[4]}</a></li>`).join('')+'</ul>');
+addEventListener('click',()=>Beat.vakna(),{once:true});
 $('#credbtn').onclick=()=>$('#cred').showModal();$('#credx').onclick=()=>$('#cred').close();
 
 window.claude?.hot?.snapshot?.(()=>({}));  // spelet sparas själv efter varje svar
