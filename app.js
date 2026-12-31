@@ -1,20 +1,34 @@
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const ALL=[...PHOTOS,...FLAGS], BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
-// Barnnivån: de mest kända flaggorna och platserna
+// Teman: varje fråga har ett eller flera teman i th
+PHOTOS.forEach(x=>x.th=x.t==='s'?['platser','varldsstader']:['platser']);
+PHOTOS2.forEach(x=>x.th=[x.th]);
+FLAGS.forEach(x=>x.th=['flaggor']);
+const CAPS=FLAGS.filter(x=>x.a!==x.c&&!/ City$/.test(x.c)).map(x=>({id:'c_'+x.id,t:'c',a:x.c,l:x.a,r:x.r,fl:x.id,th:['huvudstader']}));
+const TXT=THEMES.flatMap(h=>(TEXT[h.id]||'').trim().split('\n').filter(Boolean).map((l,i)=>{const [q,a,b,c,p]=l.replace(/^\*/,'').split('|');return{id:h.id+'_'+i,t:'q',q,a,w:[b,c],p,k:l[0]==='*'?1:0,th:[h.id]}}));
+const PICS=[...PHOTOS,...PHOTOS2], ALL=[...PICS,...FLAGS,...CAPS,...TXT], BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const TH=Object.fromEntries(THEMES.map(h=>[h.id,h])), themeOf=x=>TH[x.th[0]];
+const icon=(h,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${h.i}"/></svg>`;
+// Barnnivån: de mest kända flaggorna, platserna och huvudstäderna, plus frågor märkta med k
 const KIDS=new Set(('sweden norway denmark finland iceland germany france spain italy unitedkingdom greece switzerland poland netherlands portugal ireland ukraine austria croatia turkey japan china southkorea india thailand vietnam saudiarabia egypt morocco kenya southafrica nigeria unitedstates canada mexico brazil argentina jamaica cuba australia newzealand '+
-  'eiffel goldengate colosseum stonehenge sydney liberty fuji pisa niagara towerbridge taj brandenburg neuschwanstein kinderdijk canyon sagrada machu uluru basil preikestolen burj giza wall bigben chichen everest kilimanjaro moai pena nyhavn christ matterhorn cappadocia santorini acropolis hagia marina baobab hallgrims').split(' '));
+  'eiffel goldengate colosseum stonehenge sydney liberty fuji pisa niagara towerbridge taj brandenburg neuschwanstein kinderdijk canyon sagrada machu uluru basil preikestolen burj giza wall bigben chichen everest kilimanjaro moai pena nyhavn christ matterhorn cappadocia santorini acropolis hagia marina baobab hallgrims '+
+  'c_sweden c_norway c_denmark c_finland c_iceland c_germany c_france c_spain c_italy c_unitedkingdom c_greece c_poland c_netherlands c_portugal c_ireland c_japan c_china c_thailand c_egypt c_unitedstates').split(' '));
+ALL.forEach(x=>x.k&&KIDS.add(x.id));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const nf=n=>Math.round(n).toLocaleString('sv-SE');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('meridian.'+k))??d}catch{return d}};
 const save=(k,v)=>{try{v===null?localStorage.removeItem('meridian.'+k):localStorage.setItem('meridian.'+k,JSON.stringify(v))}catch{}};
-const src=x=>x.t==='f'?'data:image/svg+xml,'+encodeURIComponent(FLAG_SVG[x.id]):'img/'+x.id+'.jpg';
-const ASK={f:'Vilket lands flagga?',l:'I vilket land är vi?',s:'I vilken stad är vi?',n:'Vad heter platsen?'};
+const flagged=x=>x.t==='f'||x.t==='c';
+const src=x=>flagged(x)?'data:image/svg+xml,'+encodeURIComponent(FLAG_SVG[x.fl||x.id]):'img/'+x.id+'.jpg';
+const ASK={f:'Vilket lands flagga?',l:'I vilket land är vi?',s:'I vilken stad är vi?',n:'Vad heter platsen?',b:'Vilken bil är det?',d:'Vilket djur är det?'};
+const PA='Island Malta Cypern Kuba Jamaica Barbados Madagaskar Irland Fiji'.split(' ');
+const asks=x=>x.t==='c'?`Vad heter huvudstaden ${PA.includes(x.l)?'på':'i'} ${x.l}?`:x.t==='q'?themeOf(x).n:x.id==='defender'?'Vilket bilmärke är det?':ASK[x.t];
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg>', CROSS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-const set=Object.assign({cat:'mix',len:10,tempo:12,n:1,names:[],lvs:[],sound:true},load('set',{}));
-set.lvs??=[];
+const old=load('set',{});
+const set=Object.assign({th:old.cat==='f'?['flaggor']:old.cat==='p'?['platser']:[],len:10,tempo:12,n:1,names:[],lvs:[],sound:true},old);
+set.lvs??=[];set.th=(Array.isArray(set.th)?set.th:[]).filter(t=>TH[t]);delete set.cat;   // tom lista = blanda alla
 const lvOf=i=>set.lvs[i]==='b'?'b':'v';
 let seen=load('seen',[]), known=new Set(load('known',[])), G=null, cur=null, phase='', raf=0, timer=0;
 
@@ -32,7 +46,14 @@ const paintSound=()=>{const on=set.sound;$('.snd').innerHTML='<svg viewBox="0 0 
 const toggleSound=()=>{set.sound=!set.sound;save('set',set);paintSound();if(set.sound)ding(0)};
 
 // ---------- start
-const pool=(lv='v')=>(set.cat==='mix'?ALL:set.cat==='f'?FLAGS:PHOTOS).filter(x=>lv==='v'||KIDS.has(x.id));
+const active=()=>set.th.length?set.th:THEMES.map(h=>h.id);
+const pool=(lv='v')=>{const on=new Set(active());return ALL.filter(x=>x.th.some(t=>on.has(t))&&(lv==='v'||KIDS.has(x.id)))};
+const plan=()=>{                          // hur många frågor var som får plats
+  const n=set.n,lv=Array.from({length:n},(_,i)=>lvOf(i)),nb=lv.filter(v=>v==='b').length;
+  const max=Math.min(Math.floor(pool().length/n),nb?Math.floor(pool('b').length/nb):Infinity);return{n,lv,max,each:set.len?Math.min(set.len,max):max}};
+const paintThemes=()=>{
+  $('#themes').innerHTML=THEMES.map(h=>`<button class="tm${h.id==='2026'?' big':''}" id="t_${h.id}" data-t="${h.id}" style="--c:${h.c}" aria-pressed="${set.th.includes(h.id)}">${icon(h)}<span>${h.n}</span>${h.id==='2026'?'<small>30 frågor om året som gått</small>':''}</button>`).join('');
+  const m=$('#mix');m.setAttribute('aria-pressed',!set.th.length)};
 const hero=['santorini','moraine','machu','towerbridge','nyhavn','taj','chefchaouen','wadirum','paro','goldengate'];
 let hi=Math.random()*hero.length|0,hs=0;
 const nextHero=()=>{const [a,b]=$$('#hero img'),el=hs%2?b:a,ot=hs%2?a:b;hs++;const im=new Image;im.onload=()=>{el.src=im.src;el.className='on';ot.className=''};im.src='img/'+hero[hi++%hero.length]+'.jpg'};
@@ -43,12 +64,17 @@ const paintNames=()=>{const n=set.n;$('#lenlab').textContent=n>1?'Frågor var':'
   $('#lvnote').hidden=!Array.from({length:n},(_,i)=>lvOf(i)).includes('b')};
 const paintHome=()=>{
   $$('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(set[s.dataset.k])===b.dataset.v)));
-  paintNames();
+  paintNames();paintThemes();
   $('[data-k=len] [data-v="0"]').textContent=set.n>1?'Max':'Alla';
-  $('#stat').textContent=known.size?`${known.size} av ${ALL.length} klarade`:`${pool(set.n>1?'v':lvOf(0)).length} frågor`;
+  const pl=plan(),k=set.th.length;
+  $('#gosub').textContent=(k===0?'Alla teman':k===1?TH[set.th[0]].n:k===2?set.th.map(t=>TH[t].n).join(' + '):k+' teman')+', '+pl.each+' frågor'+(pl.n>1?' var':'')+', '+({20:'lugnt',12:'normalt',6:'blixt'}[set.tempo]||'')+' tempo';
+  $('#stat').textContent=known.size?`${known.size} av ${ALL.length} klarade`:`${ALL.length} frågor totalt`;
   const g=load('game',null),r=$('#resume');r.hidden=!g;if(g)r.textContent=g.each&&g.pl.length>1?`Fortsätt med ${g.pl[Math.floor(g.i/g.each)].name}, fråga ${g.i%g.each+1} av ${g.each}`:`Fortsätt på fråga ${g.i+1} av ${g.q.length}`};
 const view=v=>{document.body.dataset.view=v;if(v==='home')paintHome();if(v==='end')$('#end').scrollTop=0};
-$$('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=k==='cat'?b.dataset.v:+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
+$$('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;set[k]=+b.dataset.v;save('set',set);beep(520,0,.06,.06);paintHome()}));
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+  set.th=set.th.includes(t)?set.th.filter(x=>x!==t):[...set.th,t];if(set.th.length===THEMES.length)set.th=[];save('set',set);beep(520,0,.06,.06);paintHome();$('#t_'+t).focus({preventScroll:true})});
+$('#mix').onclick=()=>{set.th=[];save('set',set);beep(520,0,.06,.06);paintHome()};
 $('#names').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const i=+b.dataset.i;set.lvs[i]=b.dataset.lv;save('set',set);beep(520,0,.06,.06);paintHome();$('#lv'+i+set.lvs[i]).focus()});
 $('#names').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
 $('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.value;save('set',set)});
@@ -56,7 +82,9 @@ $('#names').addEventListener('input',e=>{set.names[e.target.dataset.i]=e.target.
 // ---------- frågor
 const make=(x,lv='v')=>{
   let w;
-  if(lv==='b'){                           // barn: svar som skiljer sig tydligt
+  if(x.t==='q'||PHOTOS2.includes(x))w=shuffle(x.w).slice(0,2);
+  else if(x.t==='c'){const o=shuffle(CAPS.filter(y=>y!==x&&(lv==='v'||KIDS.has(y.id)))),near=lv==='v'?o.filter(y=>y.r===x.r):[];w=[...near.slice(0,2),...o].slice(0,2).map(y=>y.a)}
+  else if(lv==='b'){                      // barn: svar som skiljer sig tydligt
     const kid=a=>a.filter(y=>KIDS.has(y.id)&&y.a!==x.a);
     w=shuffle([...new Set((x.t==='f'?kid(FLAGS).filter(y=>y.r!==x.r):kid(x.t==='l'?FLAGS:PHOTOS.filter(y=>y.t===x.t))).map(y=>y.a))]).slice(0,2);
   }else if(x.t==='f'){
@@ -65,25 +93,21 @@ const make=(x,lv='v')=>{
     w=[...near.slice(0,2),...o].slice(0,2).map(y=>y.a);
   }else w=shuffle(x.w).slice(0,2);
   return{id:x.id,o:shuffle([x.a,...w]),k:lv==='b'?1.5:1}};
-const pick=(p,k)=>{                       // osedda frågor först, därefter blandas allt om
-  const s=new Set(seen),fresh=shuffle(p.filter(x=>!s.has(x.id)));
-  const out=fresh.slice(0,k);
-  if(out.length<k){const old=p.filter(x=>s.has(x.id));seen=seen.filter(id=>!old.some(x=>x.id===id));out.push(...shuffle(old).slice(0,k-out.length))}
-  return out};
+// lika många från varje valt tema, osedda frågor först och sedan de som var längst sedan
 const choose=(lv,k,used)=>{
-  const free=pool(lv).filter(x=>!used.has(x.id)),ph=free.filter(x=>x.t!=='f'),fl=free.filter(x=>x.t==='f');
-  if(set.cat!=='mix'||k>=free.length)return shuffle(pick(free,k));
-  const p=Math.max(k-fl.length,Math.min(ph.length,Math.ceil(k/2)));return shuffle([...pick(ph,p),...pick(fl,k-p)])};
+  const at=new Map(seen.map((id,i)=>[id,i])),p=pool(lv).filter(x=>!used.has(x.id)),out=new Set;
+  const piles=shuffle(active()).map(t=>{const m=p.filter(x=>x.th.includes(t));return[...shuffle(m.filter(x=>!at.has(x.id))),...m.filter(x=>at.has(x.id)).sort((a,b)=>at.get(a.id)-at.get(b.id))]});
+  while(out.size<k&&piles.some(a=>a.length))for(const a of piles){if(out.size>=k)break;let x;while((x=a.shift())&&out.has(x));if(x)out.add(x)}
+  return shuffle([...out])};
 const start=()=>{
-  const n=set.n,lv=Array.from({length:n},(_,i)=>lvOf(i)),nb=lv.filter(v=>v==='b').length;
-  const max=Math.min(Math.floor(pool().length/n),nb?Math.floor(pool('b').length/nb):Infinity),each=set.len?Math.min(set.len,max):max;
+  const {n,lv,each}=plan();
   const used=new Set(),draw={};           // barnens frågor väljs först, så att ingen fråga kommer två gånger
   for(const v of['b','v']){const k=lv.filter(x=>x===v).length*each;draw[v]=k?choose(v,k,used):[];draw[v].forEach(x=>used.add(x.id))}
   G={T:set.tempo,i:0,q:Array.from({length:each*n},(_,i)=>{const v=lv[Math.floor(i/each)];return make(draw[v].pop(),v)}),log:[],each,
     pl:lv.map((v,i)=>({name:(set.names[i]||'').trim()||(n>1?'Spelare '+(i+1):''),lv:v,score:0,ok:0,streak:0,best:0,ms:0}))};
   save('game',null);go()};
 const go=()=>{view('play');G.pl.length>1?standby():countdown()};
-const preload=i=>{const q=G.q[i];if(q&&BY[q.id].t!=='f')new Image().src=src(BY[q.id])};
+const preload=i=>{const q=G.q[i];if(q&&BY[q.id].s)new Image().src=src(BY[q.id])};
 
 const countdown=()=>{
   phase='count';clearTimeout(timer);prep();preload(G.i+1);
@@ -107,16 +131,18 @@ const hud=()=>{const p=who();$('#cnt').textContent=(p.name?p.name+' · ':'')+(G.
 
 let ready;
 const prep=()=>{                          // bygger frågan, klockan går först när bilden syns
-  const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x,T:G.T*(q.k||1)};hud();
-  $('#info').hidden=true;$('#q').textContent=ASK[x.t];$('#worth').textContent=nf(1000)+' p';
+  const q=G.q[G.i],x=BY[q.id],st=$('#stage');cur={q,x,T:G.T*(q.k||1)+(x.t==='q'?x.q.length/22:0)};   // lästid för textfrågor
+  hud();
+  $('#info').hidden=true;$('#q').textContent=asks(x);$('#ask').classList.toggle('txt',x.t==='q');$('#worth').textContent=nf(1000)+' p';
   $('#time').className='';$('#time i').style.transform='';
   $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt" id="o${i}" disabled style="opacity:1"><kbd>${i+1}</kbd><span>${esc(o)}</span>${TICK}</button>`).join('');
+  if(x.t==='q'){const h=themeOf(x);st.className='text';st.style.setProperty('--c',h.c);st.innerHTML=icon(h,'pic')+`<p class="qt">${esc(x.q)}</p>`;ready=Promise.resolve();cur.im=st.lastChild;return}
   const box=st.getBoundingClientRect(),ar=x.s?x.s[0]/x.s[1]:1.38,br=(box.width/box.height)||1.5;
   const vis=Math.min(ar/br,br/ar);
-  st.className=x.t==='f'?'flag':vis<.62?'fit':'';
-  const im=new Image;im.alt=x.t==='f'?'En flagga':'Ett fotografi av en plats';im.className='pic'+(x.id==='nepal'?' sq':'');
+  st.className=flagged(x)?'flag':vis<.62?'fit':'';
+  const im=new Image;im.alt=x.t==='f'?'En flagga':x.t==='c'?x.l+'s flagga':x.t==='b'?'Ett fotografi av en bil':x.t==='d'?'Ett fotografi av ett djur':'Ett fotografi av en plats';im.className='pic'+((x.fl||x.id)==='nepal'?' sq':'');
   ready=new Promise((ok,no)=>{im.onload=ok;im.onerror=no});im.src=src(x);
-  st.replaceChildren();if(x.t!=='f'){const bg=new Image;bg.className='bg';bg.alt='';bg.src=im.src;st.append(bg)}
+  st.replaceChildren();if(x.s){const bg=new Image;bg.className='bg';bg.alt='';bg.src=im.src;st.append(bg)}
   im.style.opacity=0;st.append(im);cur.im=im;
 };
 const ask=()=>{
@@ -124,8 +150,8 @@ const ask=()=>{
   ready.then(()=>{if(cur!==c)return;c.im.style.opacity='';c.im.classList.add('in');
     $$('.opt').forEach(b=>{b.disabled=false;b.style.opacity=''});
     phase='ask';c.t0=performance.now();c.last=99;if($('#pause').open||document.hidden)hold();raf=requestAnimationFrame(tick)},
-  ()=>{if(cur!==c)return;                 // bilden saknas: byt mot en flagga som inte är med
-    const used=new Set(G.q.map(q=>q.id)),f=shuffle(FLAGS.filter(x=>!used.has(x.id)))[0]||shuffle(FLAGS)[0];G.q[G.i]=make(f,G.q[G.i].k>1?'b':'v');prep();ask()})};
+  ()=>{if(cur!==c)return;                 // bilden saknas: byt mot en fråga utan foto
+    const used=new Set(G.q.map(q=>q.id)),v=G.q[G.i].k>1?'b':'v',f=shuffle(pool(v).filter(x=>!x.s&&!used.has(x.id)))[0]||shuffle(FLAGS)[0];G.q[G.i]=make(f,v);prep();ask()})};
 const left=()=>Math.max(0,1-((cur.held||performance.now())-cur.t0)/(cur.T*1000));
 const worth=l=>Math.round((100+900*l)/10)*10;
 const tick=()=>{if(phase!=='ask')return;const l=left(),s=Math.ceil(l*cur.T);
@@ -146,7 +172,7 @@ const answer=k=>{
   $$('.opt').forEach((b,i)=>{b.disabled=true;if(q.o[i]===x.a)b.classList.add('ok');else if(i===k){b.classList.add('no');b.lastElementChild.outerHTML=CROSS}});
   const h=$('#info');h.hidden=false;h.className=ok?'':'bad';
   $('#pts').textContent=ok?'+'+nf(pts+bonus):k<0?'Tiden är ute':'Fel svar';
-  $('#fact').textContent=x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
+  $('#fact').textContent=x.t==='q'?(x.p||(ok?x.a:'Rätt svar: '+x.a)):x.t==='c'?`${x.a}, ${x.l}`:PHOTOS2.includes(x)?x.p:x.t==='f'?(x.a===x.c?x.a:`${x.a}, huvudstad ${x.c}`):x.t==='l'?`${x.p}, ${x.a}`:x.p.startsWith(x.a)?x.p:`${x.a}. ${x.p}`;
   $('#by').textContent=(bonus?`Varav ${bonus} för ${p.streak} rätt i rad. `:'')+(x.by?'Foto: '+x.by:'');
   hud();$('#bar').style.setProperty('--p',G.each?(G.i%G.each+1)/G.each:(G.i+1)/G.q.length);
   const last=G.i+1>=G.q.length;$('#next span').textContent=last?'Resultat':G.each&&(G.i+1)%G.each===0?'Klar':'Nästa';
@@ -165,7 +191,7 @@ const finish=()=>{
   const top=[...G.pl].sort((a,b)=>b.score-a.score),share=p.ok/n;
   $('#total').hidden=!solo;$('#board').hidden=solo;
   if(solo){
-    const key=[set.cat,n,G.T].join('-')+(p.lv==='b'?'-barn':''),best=load('best',{}),old=best[key]||0,rec=p.score>old&&p.score>0;if(rec){best[key]=p.score;save('best',best)}
+    const key=[set.th.length?[...set.th].sort().join('+'):'alla',n,G.T].join('-')+(p.lv==='b'?'-barn':''),best=load('best',{}),old=best[key]||0,rec=p.score>old&&p.score>0;if(rec){best[key]=p.score;save('best',best)}
     $('#rank').textContent=(p.name?p.name+': ':'')+(rec&&old?'Nytt rekord! ':'')+(share===1?'Alla rätt. Felfritt.':share>=.8?'Världsvan.':share>=.5?'Bra rest.':'Dags att packa väskan igen.');
     const t=$('#total'),t0=performance.now();const run=()=>{if(phase!=='end')return;const k=Math.min(1,(performance.now()-t0)/900);t.textContent=nf(p.score*(1-(1-k)**3));if(k<1)requestAnimationFrame(run)};
     matchMedia('(prefers-reduced-motion:reduce)').matches?t.textContent=nf(p.score):run();
@@ -175,7 +201,7 @@ const finish=()=>{
     $('#board').innerHTML=top.map(q=>`<div><span>${esc(q.name)}</span><span>${nf(q.score)}</span><i style="--w:${Math.max(1,q.score/(top[0].score||1)*100)}"></i></div>`).join('');
     $('#facts').innerHTML=top.map(q=>`<span>${esc(q.name)} <b>${q.ok} rätt</b>, ${(q.ms/(G.each||n/G.pl.length)/1000).toFixed(1).replace('.',',')} s i snitt</span>`).join('')}
   $('.rev h2').textContent=solo?'Dina svar':'Alla svar';
-  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${x.t==='f'?'f':''} ${r.ok?'':'x'}"><img loading="lazy" alt="" src="${src(x)}"><figcaption>${esc(x.a)}<small>${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
+  $('#list').innerHTML=G.log.map(r=>{const x=BY[r.id];return`<figure class="${flagged(x)?'f':''} ${r.ok?'':'x'}">${x.t==='q'?`<div class="tile" style="--c:${themeOf(x).c}">${icon(themeOf(x))}<p>${esc(x.q)}</p></div>`:`<img loading="lazy" alt="" src="${src(x)}">`}<figcaption>${esc(x.a)}<small>${x.t==='c'?esc(x.l)+'. ':''}${solo?'':esc(G.pl[r.p].name)+': '}${r.ok?'+'+nf(r.pts):r.you?'svarade '+esc(r.you):'hann inte svara'}</small></figcaption></figure>`}).join('');
   [523,659,784,1047].forEach((f,i)=>beep(f,i*.11,.35,.1))};
 
 // ---------- paus, tangenter, skärm
@@ -188,7 +214,7 @@ const leave=()=>{cancelAnimationFrame(raf);clearTimeout(timer);
 $('#sbgo').onclick=()=>{if(phase!=='ready')return;$('#standby').hidden=true;countdown()};$('#sbquit').onclick=pause;
 $('#quit').onclick=pause;$('#cont').onclick=()=>$('#pause').close();$('#leave').onclick=leave;
 $('#start').onclick=start;$('#again').onclick=start;$('#home2').onclick=()=>{phase='';view('home')};
-$('#resume').onclick=()=>{const g=load('game',null);if(!g)return paintHome();G=g;go()};
+$('#resume').onclick=()=>{const g=load('game',null);if(!g?.q?.every(q=>BY[q.id])){save('game',null);return paintHome()}G=g;go()};
 $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.id[1])};
 $('#next').onclick=next;$('.snd').onclick=$('.snd2').onclick=toggleSound;
 $('#stage').onclick=()=>phase==='done'&&next();
@@ -200,7 +226,7 @@ document.addEventListener('visibilitychange',()=>{if(document.body.dataset.view!
 const fs=$('.full'),el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
 if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))fs.hidden=true;
 fs.onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;try{const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):req.call(el);r?.catch?.(()=>{})}catch{}};
-$('#cred ul').innerHTML=PHOTOS.map(x=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.f.replaceAll(' ','_')))}">${esc(x.t==='l'?x.p+', '+x.a:x.a)}</a><br>${esc(x.by)}, ${esc(x.li)}</li>`).join('');
+$('#cred ul').innerHTML=PICS.map(x=>`<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.f.replaceAll(' ','_')))}">${esc(x.t==='l'?x.p+', '+x.a:x.a)}</a><br>${esc(x.by)}, ${esc(x.li)}</li>`).join('');
 $('#credbtn').onclick=()=>$('#cred').showModal();$('#credx').onclick=()=>$('#cred').close();
 
 window.claude?.hot?.snapshot?.(()=>({}));  // spelet sparas själv efter varje svar

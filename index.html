@@ -2,8 +2,8 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Meridian</title>
-<meta name="claude:search" content="Meridian är ett frågespel på svenska om världens flaggor och platser. Spelaren ser en flagga eller ett foto och väljer mellan tre svar mot klockan, ensam eller upp till sex spelare i tur och ordning. 200 frågor, stora fotografier på mörk petrolgrön botten, gjort för mobil, dator och storskärm. Geografiquiz, flaggquiz, resequiz.">
+<title>Blixtkoll</title>
+<meta name="claude:search" content="Blixtkoll är ett frågespel på svenska med 16 teman som går att blanda fritt: Året 2026, flaggor, platser, huvudstäder, städer i Sverige och världen, kända personer, händelser genom åren, bilmodeller, djur, film och tv, musik, sport, mat, rymd och svensk historia. Tre svar mot klockan, barn- och vuxennivå, en till sex spelare. För mobil, dator och storskärm. Frågesport, quiz, musikquiz, nyårsquiz.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05262b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,9 +21,9 @@
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="start/828.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="Frågespel om världens flaggor och platser. 200 frågor mot klockan.">
-<meta property="og:title" content="Meridian">
-<meta property="og:description" content="Flaggor och platser från hela världen. 200 frågor mot klockan.">
+<meta name="description" content="Frågespel med 16 teman att blanda fritt, mot klockan. Nu med Året 2026.">
+<meta property="og:title" content="Blixtkoll">
+<meta property="og:description" content="Frågespel med 16 teman att blanda fritt, mot klockan. Nu med Året 2026.">
 <meta property="og:image" content="https://kjs-spec.github.io/Meridian/img/santorini.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
@@ -72,6 +72,23 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 #names>div{display:grid;grid-template-columns:minmax(0,1fr) 164px;gap:8px}
 #names input{height:52px;border-radius:14px;border:1.5px solid #ffffff59;background:#fff1;padding:0 14px;font-size:18px;font-weight:600;width:100%}
 #names input::placeholder{color:var(--mut);opacity:1;font-weight:400}
+#start{padding:0 10px}@media (max-width:400px){.tm:not(.big){letter-spacing:-.025em;padding-inline:8px}}
+#start small{display:block;font-size:15px;font-weight:500;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
+.tmh h2{font-size:1.3em;letter-spacing:-.02em}
+#mix{min-height:44px;padding:0 16px;border-radius:12px;background:var(--bg2);font-weight:600;color:var(--mut)}
+#mix[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tm{position:relative;min-height:88px;padding:11px 10px 10px;border-radius:14px;background:var(--bg2);display:grid;align-content:space-between;justify-items:start;gap:8px;text-align:left;font-weight:600;font-size:15px;line-height:1.12;transition:background .15s,color .15s,transform .12s}
+.tm:active{transform:scale(.97)}
+.tm svg{width:27px;height:27px;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tm[aria-pressed=true]{background:var(--c);color:#05262b}
+.tm[aria-pressed=true] svg{stroke:#05262b}
+.tm[aria-pressed=true]::after{content:"";position:absolute;top:14px;right:14px;width:7px;height:13px;border:solid #05262b;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.tm.big{grid-column:1/-1;min-height:70px;grid-template-columns:auto 1fr;align-content:center;align-items:center;gap:0 14px;padding:10px 16px;font-size:21px;letter-spacing:-.01em;box-shadow:inset 0 0 0 1.5px var(--c)}
+.tm.big svg{width:36px;height:36px;grid-row:1/3}
+.tm.big small{font-size:15px;font-weight:400;opacity:.8;letter-spacing:0}
+.two{display:grid;gap:12px}
 #start{position:sticky;bottom:calc(var(--b) + 12px);z-index:3;box-shadow:0 0 0 16px var(--bg)}
 #lvnote{color:var(--mut);font-size:15px;line-height:1.3}
 #setup .cta{width:100%;margin-top:2px}
@@ -87,16 +104,19 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  @media (max-height:800px){.brand p{display:none}}
 }
 @media (min-width:900px) and (min-height:521px){
- #home{grid-template-columns:minmax(0,1fr) clamp(400px,31vw,640px);grid-template-rows:minmax(0,1fr)}
- #hero{height:100%;right:clamp(400px,31vw,640px)}
+ #home{grid-template-columns:minmax(0,1fr) clamp(480px,43vw,980px);grid-template-rows:minmax(0,1fr)}
+ #hero{height:100%;right:clamp(480px,43vw,980px)}
  #hero::after{background:linear-gradient(#05262b00 45%,#05262be0)}
  .brand{padding-bottom:calc(var(--b) + 4vh)}
- .brand h1{font-size:clamp(84px,10.4vw,230px)}
- #setup{align-content:safe center;gap:clamp(12px,2.2vh,30px);background:var(--bg);padding:70px clamp(28px,2.4vw,56px);font-size:clamp(17px,1.05vw,24px)}
- .row{grid-template-columns:1fr;gap:8px}
- .seg button{min-height:clamp(48px,5.6vh,76px)}
- #setup .cta{min-height:clamp(64px,7.4vh,100px);font-size:clamp(21px,1.5vw,32px)}
- #home .top{right:clamp(28px,2.4vw,56px)}
+ .brand h1{font-size:clamp(60px,8vw,190px)}
+ #setup{align-content:safe center;gap:clamp(10px,1.7vh,26px);background:var(--bg);padding:clamp(20px,3vh,60px) clamp(28px,2.4vw,56px);font-size:clamp(17px,1.05vw,24px)}
+ .row{grid-template-columns:1fr;gap:8px}.two{grid-template-columns:1fr 1fr;gap:16px}
+ #themes{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,.6vw,14px)}
+ .tm{min-height:clamp(80px,9.4vh,150px);font-size:clamp(15px,1vw,23px);padding:clamp(10px,.8vw,18px)}.tm svg{width:clamp(26px,2vw,44px);height:clamp(26px,2vw,44px)}
+ .tm.big{min-height:clamp(66px,7.4vh,110px);font-size:clamp(21px,1.5vw,34px)}.tm.big small,#start small{font-size:clamp(15px,.95vw,21px)}
+ .seg button{min-height:clamp(46px,5vh,72px)}
+ #setup .cta{min-height:clamp(64px,7vh,96px);font-size:clamp(21px,1.5vw,32px)}
+ #home .top{right:auto;left:var(--l)}
 }
 @media (orientation:landscape) and (max-height:520px){
  #home{grid-template-columns:minmax(0,1fr) minmax(360px,48%);grid-template-rows:auto}
@@ -106,6 +126,8 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
  #setup{background:var(--bg);padding:12px var(--r) calc(var(--b) + 10px) 20px;min-height:100%;align-content:safe center;gap:7px}
  #home .top{right:auto;left:var(--l);position:fixed}.seg{padding:3px}.seg button{min-height:42px}#setup .cta{min-height:54px;margin:0}
 }
+@media (min-width:900px) and (min-height:521px) and (max-height:920px){.tm{min-height:68px;gap:3px;padding:8px 9px}.tm svg{width:23px;height:23px}.tm[aria-pressed=true]::after{top:9px}.tm.big{min-height:58px}#setup{gap:9px}#names input{height:48px}}
+@media (min-width:900px) and (max-width:1500px){.tm{letter-spacing:-.02em;padding-inline:8px}}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:min(4vh,40px);overflow:hidden}
@@ -122,22 +144,23 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 .brand p,#setup,.top{transition:opacity .6s .25s,translate .6s .25s}
 .intro #hero{right:0!important;height:100%!important}
 </style>
-<div id="splash" aria-hidden="true"><div class="veil"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 126" id="sm"><clipPath id="m1"><circle cx="50" cy="48" r="35"/></clipPath><path fill="#e6ff6b" d="M50 123C35 101 4 80 4 48a46 46 0 0 1 92 0c0 32-31 53-46 75z"/><g clip-path="url(#m1)"><path fill="#05262b" d="M10 8h80v80H10z"/><g class="wv"><path fill="#f3f7f4" d="M-90 37q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V97H-90z"/><path fill="#ff6b4a" d="M-90 59q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V119H-90z"/></g><ellipse cx="50" cy="48" rx="15" ry="36" fill="none" stroke="#e6ff6b" stroke-width="3.6"/></g></svg><b id="sw">Meridian</b></div>
+<div id="splash" aria-hidden="true"><div class="veil"></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 126" id="sm"><clipPath id="m1"><circle cx="50" cy="48" r="35"/></clipPath><path fill="#e6ff6b" d="M50 123C35 101 4 80 4 48a46 46 0 0 1 92 0c0 32-31 53-46 75z"/><g clip-path="url(#m1)"><path fill="#05262b" d="M10 8h80v80H10z"/><g class="wv"><path fill="#f3f7f4" d="M-90 37q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V97H-90z"/><path fill="#ff6b4a" d="M-90 59q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V119H-90z"/></g><ellipse cx="50" cy="48" rx="15" ry="36" fill="none" stroke="#e6ff6b" stroke-width="3.6"/></g></svg><b id="sw">Blixtkoll</b></div>
 <main id="home" class="view">
   <div id="hero"><img alt=""><img alt=""></div>
   <div class="top">
     <button class="ic snd" aria-label="Ljud"></button>
     <button class="ic full" aria-label="Helskärm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-  <div class="brand"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 126" id="lm" aria-hidden="true"><clipPath id="m2"><circle cx="50" cy="48" r="35"/></clipPath><path fill="#e6ff6b" d="M50 123C35 101 4 80 4 48a46 46 0 0 1 92 0c0 32-31 53-46 75z"/><g clip-path="url(#m2)"><path fill="#05262b" d="M10 8h80v80H10z"/><g><path fill="#f3f7f4" d="M-90 37q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V97H-90z"/><path fill="#ff6b4a" d="M-90 59q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V119H-90z"/></g><ellipse cx="50" cy="48" rx="15" ry="36" fill="none" stroke="#e6ff6b" stroke-width="3.6"/></g></svg><span id="lw">Meridian</span></h1><p>Flaggor och platser från hela världen. Ju snabbare du svarar, desto fler poäng.</p></div>
+  <div class="brand"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 126" id="lm" aria-hidden="true"><clipPath id="m2"><circle cx="50" cy="48" r="35"/></clipPath><path fill="#e6ff6b" d="M50 123C35 101 4 80 4 48a46 46 0 0 1 92 0c0 32-31 53-46 75z"/><g clip-path="url(#m2)"><path fill="#05262b" d="M10 8h80v80H10z"/><g><path fill="#f3f7f4" d="M-90 37q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V97H-90z"/><path fill="#ff6b4a" d="M-90 59q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0q20 -11 40 0t40 0V119H-90z"/></g><ellipse cx="50" cy="48" rx="15" ry="36" fill="none" stroke="#e6ff6b" stroke-width="3.6"/></g></svg><span id="lw">Blixtkoll</span></h1><p>Välj teman och blanda som du vill. Ju snabbare du svarar, desto fler poäng.</p></div>
   <section id="setup" aria-label="Spelinställningar">
     <div class="row"><span>Antal spelare</span><div class="seg" data-k="n"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
     <div id="names"></div>
-    <p id="lvnote" hidden>Barn: kända motiv och 50 % mer tid.</p>
-    <div class="row"><span>Kategori</span><div class="seg" data-k="cat"><button data-v="mix">Blandat</button><button data-v="f">Flaggor</button><button data-v="p">Platser</button></div></div>
-    <div class="row"><span id="lenlab">Frågor</span><div class="seg" data-k="len"><button data-v="10">10</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="0">Alla</button></div></div>
-    <div class="row"><span>Tempo</span><div class="seg" data-k="tempo"><button data-v="20">Lugnt</button><button data-v="12">Normalt</button><button data-v="6">Blixt</button></div></div>
-    <button class="cta" id="start">Starta</button>
+    <p id="lvnote" hidden>Barn: enklare frågor och 50 % mer tid.</p>
+    <div class="tmh"><h2>Välj teman</h2><button id="mix">Blanda alla</button></div>
+    <div id="themes" role="group" aria-label="Teman, välj ett eller flera"></div>
+    <div class="two"><div class="row"><span id="lenlab">Frågor</span><div class="seg" data-k="len"><button data-v="10">10</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="0">Alla</button></div></div>
+    <div class="row"><span>Tempo</span><div class="seg" data-k="tempo"><button data-v="20">Lugnt</button><button data-v="12">Normalt</button><button data-v="6">Blixt</button></div></div></div>
+    <button class="cta" id="start">Starta<small id="gosub"></small></button>
     <button class="ghost" id="resume" hidden></button>
     <div class="foot"><span id="stat"></span><button id="credbtn">Om bilderna</button></div>
   </section>
@@ -159,6 +182,12 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 #stage.fit .pic{object-fit:contain}
 #stage.flag .pic{inset:50%;translate:-50% -50%;width:min(78%,calc((100cqh - 60px)*1.38));height:auto;filter:drop-shadow(0 18px 34px #0009)}
 #stage.flag .pic.sq{width:min(66%,calc((100cqh - 40px)*.98))}
+#stage.text{background:var(--c);color:#05262b;place-items:center start;padding:0 var(--r) 0 var(--l)}
+#stage.text .pic{inset:auto -6cqmin -10cqmin auto;width:76cqmin;height:76cqmin;fill:none;stroke:#05262b1c;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.qt{position:relative;font-weight:700;letter-spacing:-.03em;line-height:1.04;text-wrap:balance;max-width:22ch;font-size:clamp(28px,min(9.4cqw,13cqh),124px)}
+.qt.in{animation:up .35s ease-out}
+.txt .qrow h2{color:var(--mut);font-weight:600}
+#info:not([hidden]){z-index:1}
 #wrap{position:relative;container-type:size;overflow:hidden}
 #wrap #stage{position:absolute;inset:0}
 #stage .pic.in{animation:in .35s ease-out}
@@ -263,6 +292,10 @@ body[data-view=home] #home,body[data-view=play] #play,body[data-view=end] #end{d
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr));gap:18px 14px}
 #list figure{margin:0}
 #list img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 25%;border-radius:12px;background:var(--bg2);display:block}
+#list .tile{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:12px;background:var(--c);color:#05262b;padding:11px 12px;font-weight:600;font-size:15px;line-height:1.15}
+#list .tile svg{position:absolute;right:-8px;bottom:-12px;width:84px;height:84px;fill:none;stroke:#05262b22;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#list .tile p{position:relative}
+#list .x .tile{box-shadow:0 0 0 3px var(--no)}
 #list .f img{object-fit:contain;object-position:center;padding:14px}
 #list .x img{box-shadow:0 0 0 3px var(--no)}
 #list figcaption{margin-top:8px;font-weight:600;line-height:1.25}
@@ -286,8 +319,9 @@ dialog h2{font-size:28px;line-height:1.1;margin-bottom:14px}
 <dialog id="pause"><h2>Pausat</h2><button class="cta" id="cont">Fortsätt</button><button class="ghost snd2">Ljud</button><button class="ghost" id="leave">Spara och avsluta</button></dialog>
 <dialog id="cred"><h2>Om bilderna</h2><p>Fotona kommer från Wikimedia Commons och är beskurna och förminskade. Flaggorna är från Twemoji (CC BY 4.0). Tack till alla fotografer.</p><ul></ul><button class="cta" id="credx">Stäng</button></dialog>
 
-<script src="data.js?v=6"></script>
-<script src="flags.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="fragor.js?v=7"></script>
+<script src="flags.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

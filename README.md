@@ -1,12 +1,13 @@
-# Meridian
+# Blixtkoll
 
-Frågespel om världens flaggor och platser. 200 frågor med tre svarsalternativ, mot klockan, för 1 till 6 spelare.
+Frågespel med 16 teman som går att blanda fritt, bland annat Året 2026. 751 frågor med tre svarsalternativ, mot klockan, för 1 till 6 spelare.
 
 Spela: https://kjs-spec.github.io/Meridian/
 
 - `index.html` sidan och utseendet
 - `app.js` spelets logik
-- `data.js` frågorna
+- `data.js` frågor med bild och flaggor
+- `fragor.js` teman och textfrågor, en rad per fråga
 - `flags.js` flaggorna
 - `img/` fotona
 
